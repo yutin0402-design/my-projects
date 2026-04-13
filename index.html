@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>AI組織図</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0f;
+    min-height: 100vh;
+    padding: 48px 24px 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: 'Helvetica Neue', 'Hiragino Kaku Gothic ProN', sans-serif;
+    color: #e0e0e0;
+  }
+
+  h1 {
+    font-size: 12px;
+    letter-spacing: 0.35em;
+    color: #444;
+    margin-bottom: 44px;
+    text-transform: uppercase;
+  }
+
+  /* カード */
+  .card {
+    position: relative;
+    background: #13131a;
+    border: 1px solid #2a2a3a;
+    border-radius: 10px;
+    padding: 14px 22px;
+    text-align: center;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    user-select: none;
+    min-width: 170px;
+  }
+  .card:hover { border-color: #5555bb; box-shadow: 0 0 18px rgba(70,70,180,0.18); }
+  .card.president { background: #0f0f1a; border-color: #3a3a60; min-width: 140px; cursor: default; }
+  .card.pm { border-color: #334; background: #111118; }
+  .card.vacant { border-style: dashed; border-color: #222; cursor: default; opacity: 0.3; }
+
+  .role  { font-size: 9px; letter-spacing: 0.18em; color: #555; margin-bottom: 5px; text-transform: uppercase; }
+  .name  { font-size: 17px; font-weight: 600; color: #e0e0f0; letter-spacing: 0.04em; }
+  .name-sub { font-size: 10px; color: #555; margin-top: 2px; letter-spacing: 0.1em; }
+  .card.president .name { font-size: 16px; color: #b0b0d8; }
+
+  /* ツールチップ */
+  .tip {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%; transform: translateX(-50%);
+    background: #1a1a2e; border: 1px solid #4040a0;
+    border-radius: 6px; padding: 7px 13px;
+    white-space: nowrap; font-size: 11px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    color: #9090ff; opacity: 0; pointer-events: none;
+    transition: opacity 0.15s; z-index: 20;
+  }
+  .tip::after {
+    content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+    border: 5px solid transparent; border-top-color: #4040a0;
+  }
+  .card:hover .tip { opacity: 1; }
+
+  .flash {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%; transform: translateX(-50%);
+    background: #0e2010; border: 1px solid #3a8a3a;
+    border-radius: 6px; padding: 7px 13px;
+    white-space: nowrap; font-size: 11px; color: #70d070;
+    opacity: 0; pointer-events: none; transition: opacity 0.15s; z-index: 21;
+  }
+  .flash.show { opacity: 1; }
+
+  /* コネクター縦 */
+  .vline {
+    width: 1px; background: linear-gradient(to bottom, #333050, #222240);
+  }
+  .vline-lg { height: 36px; }
+  .vline-sm { height: 28px; }
+
+  /* 部門レイアウト */
+  .departments {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    position: relative;
+  }
+
+  /* 横連結線（部門間） */
+  .hline-wrap {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+  .hline {
+    position: absolute;
+    top: 0;
+    height: 1px;
+    background: #222240;
+  }
+
+  /* 部門ブロック */
+  .dept {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dept-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: #383848;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    border: 1px solid #1e1e30;
+    border-radius: 4px;
+    padding: 3px 10px;
+  }
+
+  .dept-members {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  footer {
+    margin-top: 52px;
+    font-size: 10px;
+    color: #2a2a3a;
+    letter-spacing: 0.15em;
+  }
+</style>
+</head>
+<body>
+
+<h1>AI Team Organization</h1>
+
+<div style="display:flex;flex-direction:column;align-items:center;">
+
+  <!-- 社長 -->
+  <div class="card president">
+    <div class="role">CEO</div>
+    <div class="name">社長</div>
+  </div>
+
+  <div class="vline vline-lg"></div>
+
+  <!-- PM：朝倉 統 -->
+  <div class="card pm" onclick="copyCmd(this,'/asakura-osamu')">
+    <div class="role">Project Manager · 常駐</div>
+    <div class="name">朝倉 統</div>
+    <div class="name-sub">Asakura Osamu</div>
+    <div class="tip">/asakura-osamu　クリックでコピー</div>
+    <div class="flash">✓ コピーしました</div>
+  </div>
+
+  <!-- PM→部門への縦線＋横連結 -->
+  <div class="vline vline-lg"></div>
+
+  <!-- 横線で部門をつなぐ -->
+  <div class="hline-wrap" style="width:480px;">
+    <div class="hline" style="left:120px;right:120px;"></div>
+  </div>
+
+  <!-- 部門群 -->
+  <div class="departments">
+
+    <!-- 人事部門 -->
+    <div class="dept">
+      <div class="vline vline-sm"></div>
+      <div class="dept-label">人事部門</div>
+      <div class="dept-members">
+        <div class="card" onclick="copyCmd(this,'/hasumi-rin')">
+          <div class="role">HR Director</div>
+          <div class="name">蓮見 凛</div>
+          <div class="name-sub">Hasumi Rin</div>
+          <div class="tip">/hasumi-rin　クリックでコピー</div>
+          <div class="flash">✓ コピーしました</div>
+        </div>
+        <div class="vline" style="height:20px;opacity:0.3;"></div>
+        <div class="card vacant" style="min-width:170px;">
+          <div class="role">— 空席 —</div>
+          <div class="name" style="font-size:13px;">採用待ち</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO・マーケティング部門 -->
+    <div class="dept">
+      <div class="vline vline-sm"></div>
+      <div class="dept-label">SEO · Marketing</div>
+      <div class="dept-members">
+        <div class="card" onclick="copyCmd(this,'/mido-gen')">
+          <div class="role">Technical SEO</div>
+          <div class="name">御堂 玄</div>
+          <div class="name-sub">Mido Gen</div>
+          <div class="tip">/mido-gen　クリックでコピー</div>
+          <div class="flash">✓ コピーしました</div>
+        </div>
+        <div class="vline" style="height:20px;opacity:0.3;"></div>
+        <div class="card vacant" style="min-width:170px;">
+          <div class="role">— 空席 —</div>
+          <div class="name" style="font-size:13px;">採用待ち</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 開発部門（空席） -->
+    <div class="dept">
+      <div class="vline vline-sm"></div>
+      <div class="dept-label">Development</div>
+      <div class="dept-members">
+        <div class="card vacant" style="min-width:170px;">
+          <div class="role">— 空席 —</div>
+          <div class="name" style="font-size:13px;">採用待ち</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /departments -->
+
+</div>
+
+<footer>ホバーでコマンド表示 · クリックでコピー</footer>
+
+<script>
+function copyCmd(card, cmd) {
+  navigator.clipboard.writeText(cmd).then(() => {
+    const f = card.querySelector('.flash');
+    f.classList.add('show');
+    setTimeout(() => f.classList.remove('show'), 1400);
+  });
+}
+</script>
+</body>
+</html>

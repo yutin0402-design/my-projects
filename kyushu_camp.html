@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>北部九州 キャンプ場完全ガイド（46箇所）</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;background:#f0f4f0;color:#333}
+header{background:linear-gradient(135deg,#1a4a15 0%,#2d6e22 60%,#4a8a3f 100%);color:#fff;padding:18px 28px;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+header h1{font-size:1.7rem;font-weight:bold;letter-spacing:.03em}
+header p{font-size:.85rem;opacity:.85;margin-top:4px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:20px;padding:3px 12px;font-size:.75rem;margin-top:8px}
+.container{max-width:1440px;margin:0 auto;padding:16px}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;padding:12px 16px;background:#fff;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.1)}
+.fl{font-size:.82rem;font-weight:bold;color:#555;white-space:nowrap}
+.fbtn{padding:5px 13px;border:2px solid;border-radius:20px;cursor:pointer;font-size:.78rem;font-weight:bold;transition:all .2s;background:#fff}
+.fbtn.all{border-color:#666;color:#666}.fbtn.all.on{background:#666;color:#fff}
+.fbtn.f{border-color:#e74c3c;color:#e74c3c}.fbtn.f.on{background:#e74c3c;color:#fff}
+.fbtn.s{border-color:#e67e22;color:#e67e22}.fbtn.s.on{background:#e67e22;color:#fff}
+.fbtn.n{border-color:#16a085;color:#16a085}.fbtn.n.on{background:#16a085;color:#fff}
+.fbtn.o{border-color:#2980b9;color:#2980b9}.fbtn.o.on{background:#2980b9;color:#fff}
+.fbtn.k{border-color:#27ae60;color:#27ae60}.fbtn.k.on{background:#27ae60;color:#fff}
+.feat-grp{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.xbtn{padding:5px 11px;border:1px solid #bbb;border-radius:20px;cursor:pointer;font-size:.76rem;background:#f5f5f5;color:#555;transition:all .2s}
+.xbtn.on{background:#333;color:#fff;border-color:#333}
+.row{display:grid;grid-template-columns:1fr 360px;gap:16px;margin-bottom:16px}
+#map{height:540px;border-radius:12px;box-shadow:0 2px 14px rgba(0,0,0,.15)}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.09);padding:16px}
+.card h3{font-size:.95rem;font-weight:bold;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #eee;color:#222}
+.leg-row{display:flex;align-items:center;gap:9px;margin-bottom:7px;font-size:.88rem}
+.dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;border:2px solid rgba(0,0,0,.15)}
+.ico-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.ico-item{font-size:.77rem;display:flex;align-items:center;gap:3px}
+.tips{background:#f0f7f0;border-left:4px solid #2d6e22;padding:11px 13px;border-radius:0 8px 8px 0;font-size:.78rem;color:#444;line-height:1.65}
+.tips h4{font-weight:bold;margin-bottom:6px;color:#1a4a15}
+.tbl-section{background:#fff;border-radius:12px;box-shadow:0 2px 14px rgba(0,0,0,.1);overflow:hidden}
+.tbl-head{padding:14px 18px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.tbl-head h2{font-size:1.05rem;color:#222}
+#cnt{font-size:.82rem;color:#888}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+thead{background:#1a4a15;color:#fff}
+th{padding:9px 7px;text-align:center;white-space:nowrap;font-size:.75rem}
+.tl{text-align:left}
+tbody tr{border-bottom:1px solid #f0f0f0;transition:background .15s;cursor:pointer}
+tbody tr:hover{background:#eaf5ea}
+td{padding:7px 7px;text-align:center;vertical-align:middle}
+td.tl{text-align:left}
+.pb{display:inline-block;padding:2px 7px;border-radius:11px;font-size:.7rem;font-weight:bold;color:#fff}
+.cn{font-weight:bold;color:#111;font-size:.82rem}
+.ca{font-size:.7rem;color:#999;margin-top:1px}
+.iy{color:#27ae60;font-size:1rem}
+.in{color:#e74c3c;font-size:.88rem}
+.iq{color:#f39c12;font-size:.78rem}
+.ob{display:inline-block;background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;padding:2px 8px;border-radius:10px;font-size:.7rem}
+.tc{font-size:.77rem;white-space:nowrap}
+.pc{font-size:.77rem;color:#2980b9;font-weight:bold}
+.nc{font-size:.73rem;text-align:left;color:#555;max-width:195px;line-height:1.45}
+.hl{background:#fffde7!important}
+footer{text-align:center;padding:18px;color:#999;font-size:.75rem;line-height:1.7}
+@media(max-width:960px){.row{grid-template-columns:1fr}#map{height:400px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>⛺ 北部九州 キャンプ場完全ガイド</h1>
+  <p>福岡・佐賀・長崎・大分・熊本 — ファミリーキャンプ テント泊向け施設情報（46箇所）</p>
+  <div class="badge">📅 最終データ更新：2025年8月調査ベース（訪問前に各施設へ必ず要確認）</div>
+</header>
+
+<div class="container">
+  <div class="filter-bar">
+    <span class="fl">🗾 エリア：</span>
+    <button class="fbtn all on" onclick="fPref('all',this)">すべて(46)</button>
+    <button class="fbtn f" onclick="fPref('福岡',this)">福岡県(11)</button>
+    <button class="fbtn s" onclick="fPref('佐賀',this)">佐賀県(7)</button>
+    <button class="fbtn n" onclick="fPref('長崎',this)">長崎県(6)</button>
+    <button class="fbtn o" onclick="fPref('大分',this)">大分県(11)</button>
+    <button class="fbtn k" onclick="fPref('熊本',this)">熊本県(11)</button>
+    <div class="feat-grp">
+      <button class="xbtn" onclick="fFeat('onsen',this)">♨ 場内温泉のみ</button>
+      <button class="xbtn" onclick="fFeat('electric',this)">⚡ 電源確定のみ</button>
+      <button class="xbtn" onclick="fFeat('auto',this)">🚗 オートサイト</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <div id="map"></div>
+    <div class="side">
+      <div class="card">
+        <h3>🗺 県別凡例（マーカー番号）</h3>
+        <div class="leg-row"><div class="dot" style="background:#e74c3c"></div><strong>福岡県</strong>（1〜10・42） 計11箇所</div>
+        <div class="leg-row"><div class="dot" style="background:#e67e22"></div><strong>佐賀県</strong>（11〜16・43） 計7箇所</div>
+        <div class="leg-row"><div class="dot" style="background:#16a085"></div><strong>長崎県</strong>（17〜22） 計6箇所</div>
+        <div class="leg-row"><div class="dot" style="background:#2980b9"></div><strong>大分県</strong>（23〜31・44・45） 計11箇所</div>
+        <div class="leg-row"><div class="dot" style="background:#27ae60"></div><strong>熊本県</strong>（32〜41・46） 計11箇所</div>
+        <div class="ico-row">
+          <div class="ico-item"><span class="iy">✅</span>あり・確認済</div>
+          <div class="ico-item"><span class="in">❌</span>なし</div>
+          <div class="ico-item"><span class="iq">⚠</span>要確認</div>
+          <div class="ico-item"><span class="ob">♨温泉</span>場内温泉</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🏕 熟練キャンパーからのポイント</h3>
+        <div class="tips">
+          <h4>季節・シーン別おすすめ</h4>
+          🌞 <strong>夏</strong>は大分くじゅう・熊本阿蘇など標高700m以上の高原へ。平地より5〜8℃涼しく、夜は快眠できる。<br>
+          ❄ <strong>冬キャン</strong>は電源20A以上＋場内温泉が最強。蔵迫さくら・久住高原OVが鉄板。<br>
+          👨‍👩‍👧 <strong>ファミリー</strong>はお湯必須。川遊び・温泉・河川プール有無が最重要。<br>
+          ⚡ <strong>電源容量</strong>：500W＝コンセント1口、15A＝電気毛布+ポット、20A＝ホットプレートも可。<br>
+          🕐 <strong>アーリーCI</strong>（有料）の可否も予約時に確認推奨。<br>
+          📍 <strong>表の行クリック</strong>→地図がジャンプ・ポップアップ表示。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tbl-section">
+    <div class="tbl-head">
+      <h2>📋 キャンプ場詳細一覧（行クリックで地図連動）</h2>
+      <span id="cnt">全46箇所</span>
+    </div>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th class="tl">県</th>
+            <th class="tl" style="min-width:165px">キャンプ場名・所在地</th>
+            <th>🚿<br>お湯</th>
+            <th style="min-width:95px">⚡電源<br>（容量）</th>
+            <th>♨<br>温泉</th>
+            <th>🚗<br>オート</th>
+            <th style="min-width:105px">チェックイン</th>
+            <th style="min-width:95px">チェックアウト</th>
+            <th style="min-width:85px">料金目安</th>
+            <th class="tl" style="min-width:205px">特徴・ポイント</th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<footer>
+  ⚠ 本情報は2025年8月時点の調査に基づきます。料金・営業時間・設備は予告なく変更されます。<br>
+  ご予約・ご訪問前に必ず各キャンプ場の公式サイトまたはお電話でご確認ください。<br>
+  作成日：2026年4月10日 ／ 地図：© OpenStreetMap contributors
+</footer>
+
+<script>
+const camps = [
+// ━━━━━ 福岡県 (10箇所) ━━━━━
+{id:1,pref:"福岡",name:"Snow Peak ABURAYAMA FUKUOKA Campfield",area:"福岡市南区油山",lat:33.5430,lng:130.4010,
+ hot:true,elec:true,edet:"AC電源",onsen:false,auto:true,
+ ci:"12:00〜18:00",co:"〜11:00",price:"7,700円〜",
+ notes:"市街地から30分で福岡夜景を望む丘上。ソロ・オート・フリーサイト。Snow Peak直営高規格施設。"},
+
+{id:2,pref:"福岡",name:"奥八女焚火の森キャンプフィールド",area:"福岡県八女市上山内",lat:33.103,lng:130.715,
+ hot:true,elec:true,edet:"AC電源",onsen:false,auto:true,
+ ci:"12:00〜18:00",co:"〜11:00",price:"要確認",
+ notes:"直火OKサイトあり。電源付きオートサイト・リバーサイド・フォレストエリア等多彩なサイトが充実。焚火好きに大人気。"},
+
+{id:3,pref:"福岡",name:"グリーンパル日向神峡",area:"福岡県八女市矢部村",lat:33.088,lng:130.733,
+ hot:true,elec:"要確認",edet:"一部あり",onsen:false,auto:true,
+ ci:"12:00〜17:00",co:"〜11:00",price:"要確認",
+ notes:"日向神ダム湖畔の渓谷沿い。コイン式シャワーあり。コテージ・コンドミニアムも完備。渓流釣り可。"},
+
+{id:4,pref:"福岡",name:"源じいの森キャンプ場",area:"福岡県田川郡赤村",lat:33.593,lng:130.878,
+ hot:true,elec:true,edet:"AC電源",onsen:true,auto:true,
+ ci:"13:00〜18:00",co:"〜11:00",price:"要確認",
+ notes:"🌟場内に源泉かけ流し温泉！川遊び・渓流釣りが楽しめる福岡屈指の人気高規格場。コテージも充実。ホタルも見られる。"},
+
+{id:5,pref:"福岡",name:"能古島キャンプ村",area:"福岡市西区能古島",lat:33.633,lng:130.354,
+ hot:"要確認",elec:"要確認",edet:"要確認",onsen:false,auto:true,
+ ci:"12:00〜17:00",co:"〜11:00",price:"4,950円〜",
+ notes:"博多湾の能古島へフェリー10分。春は菜の花・コスモスが絶景。島キャンプならではの解放感が魅力。"},
+
+{id:6,pref:"福岡",name:"CO_YARD KANATAKE",area:"福岡市西区金武",lat:33.617,lng:130.268,
+ hot:true,elec:true,edet:"AC電源",onsen:false,auto:true,
+ ci:"13:00〜18:00",co:"〜11:00",price:"5,500円〜",
+ notes:"福岡市内から30分のおしゃれデザイナーズキャンプ場。大型オートサイトLあり。シャワー・洗い場完備。"},
+
+{id:7,pref:"福岡",name:"求菩提キャンプ場（四季の山荘）",area:"福岡県豊前市大字求菩提",lat:33.589,lng:131.022,
+ hot:true,elec:"要確認",edet:"要確認",onsen:false,auto:true,
+ ci:"14:00〜",co:"〜11:00",price:"要確認",
+ notes:"福岡県最大級クラスのキャンプ場。河川プール（夏季）・ファイヤーサークル完備。子供が思いっきり遊べる自然環境。"},
+
+{id:8,pref:"福岡",name:"平尾台自然の郷キャンプ場",area:"福岡県北九州市小倉南区",lat:33.731,lng:130.857,
+ hot:false,elec:"要確認",edet:"要確認",onsen:false,auto:true,
+ ci:"10:00〜17:00",co:"〜10:00",price:"要確認",
+ notes:"国定公園・カルスト台地の上の全面芝生キャンプ場。北九州市街地を一望できる開放的な景色。シャワーあり（コイン式）。"},
+
+{id:9,pref:"福岡",name:"岩屋キャンプ場",area:"福岡県朝倉郡東峰村",lat:33.440,lng:130.925,
+ hot:true,elec:true,edet:"AC電源（星空オートサイト）",onsen:false,auto:true,
+ ci:"14:00〜",co:"〜11:00",price:"要確認",
+ notes:"脊振山地の国定公園内。「星空オートキャンプ」が人気。森のコテージあり。秋の紅葉も美しい清流沿いの立地。"},
+
+{id:10,pref:"福岡",name:"夜須高原キャンプ場（やすらぎ村）",area:"福岡県朝倉郡筑前町夜須",lat:33.474,lng:130.741,
+ hot:true,elec:true,edet:"AC電源",onsen:false,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"秋月・甘木観光の拠点。夜須高原の丘陵地帯。バーベキュー・ドッグランあり。ファミリー・グループキャンプに人気。"},
+
+// ━━━━━ 佐賀県 (6箇所) ━━━━━
+{id:11,pref:"佐賀",name:"北山キャンプ場（Hokuzan Campsite）",area:"佐賀県佐賀市富士町",lat:33.424,lng:130.278,
+ hot:true,elec:true,edet:"AC電源",onsen:false,auto:true,
+ ci:"13:00〜17:30",co:"〜11:00",price:"要確認",
+ notes:"北部九州最大級のサイト数。直火サイト・ペットサイト・木立サイット等豊富。古湯・熊の川温泉まで車約20分。北山ダム湖畔。"},
+
+{id:12,pref:"佐賀",name:"「道の駅」大和オートキャンプ場",area:"佐賀県佐賀市大和町",lat:33.341,lng:130.213,
+ hot:true,elec:true,edet:"AC電源（全区画・別途1,100円）",onsen:false,auto:true,
+ ci:"11:00〜16:00",co:"〜10:00",price:"2,060円〜",
+ notes:"道の駅「大和・そよかぜ館」隣接。全区画オートサイトで電源完備。佐賀大和ICから車3km。嘉瀬川でヤマメ釣り可。"},
+
+{id:13,pref:"佐賀",name:"KITAGATA.BASE Camp Field",area:"佐賀県武雄市北方",lat:33.211,lng:129.982,
+ hot:true,elec:true,edet:"全サイト AC電源",onsen:false,auto:true,
+ ci:"14:00〜",co:"〜11:00",price:"要確認",
+ notes:"武雄温泉街から近い高規格キャンプ場。全サイト電源・温水洗い場・ウォシュレット完備。武雄北方ICから車約5分。"},
+
+{id:14,pref:"佐賀",name:"天山高原キャンプ場",area:"佐賀県小城市天山",lat:33.381,lng:130.197,
+ hot:"要確認",elec:"要確認",edet:"要確認",onsen:false,auto:true,
+ ci:"要確認",co:"要確認",price:"要確認",
+ notes:"標高1,046m天山山頂付近。佐賀平野・有明海を一望できる絶景。夏は避暑地として最適。高原の涼しさが魅力。"},
+
+{id:15,pref:"佐賀",name:"吉野山キャンプ場",area:"佐賀県佐賀市北部",lat:33.350,lng:130.305,
+ hot:"要確認",elec:"要確認",edet:"要確認",onsen:false,auto:true,
+ ci:"11:00〜",co:"〜10:00",price:"2,000円〜",
+ notes:"佐賀市営の格安キャンプ場。オートサイト1台2,000円/泊と低価格。手軽なプチキャンプに最適。"},
+
+{id:16,pref:"佐賀",name:"ロフティ七山",area:"佐賀県佐賀市七山",lat:33.408,lng:130.001,
+ hot:true,elec:"要確認",edet:"要確認",onsen:false,auto:true,
+ ci:"要確認",co:"要確認",price:"要確認",
+ notes:"なっぷ口コミ評価4.44（高評価）の人気キャンプ場。佐賀市七山の山間・渓谷エリア。唐津・玄界灘への観光拠点にも最適。"},
+
+// ━━━━━ 長崎県 (6箇所) ━━━━━
+{id:17,pref:"長崎",name:"長串山公園キャンプ場",area:"長崎県佐世保市鹿町町",lat:33.196,lng:129.519,
+ hot:true,elec:true,edet:"AC電源",onsen:false,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"4〜5月はツツジ（50種・35,000本）が圧巻の絶景。針尾瀬戸・伊万里湾を一望。九十九島も近い。"},
+
+{id:18,pref:"長崎",name:"野岳湖オートキャンプ場",area:"長崎県大村市野岳町",lat:32.972,lng:130.003,
+ hot:true,elec:true,edet:"全区画 AC電源",onsen:false,auto:true,
+ ci:"13:00〜17:00",co:"〜11:00",price:"要確認",
+ notes:"全区画電源完備の高規格オートキャンプ場。湖畔でボート・釣りが楽しめる。長崎空港・大村ICから近く好アクセス。"},
+
+{id:19,pref:"長崎",name:"中瀬草原キャンプ場",area:"長崎県平戸市田平町",lat:33.383,lng:129.565,
+ hot:"要確認",elec:true,edet:"全区画 AC電源",onsen:false,auto:true,
+ ci:"要確認",co:"要確認",price:"要確認",
+ notes:"玄界灘を一望できる広大な草原。全区画オートサイト＋全電源完備。炊事場・野外炉付き。ロケーション抜群。"},
+
+{id:20,pref:"長崎",name:"FUN BASE kawatana camp field",area:"長崎県東彼杵郡川棚町",lat:33.077,lng:129.873,
+ hot:true,elec:true,edet:"AC電源",onsen:false,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"ハウステンボスから車約15分。海と山に囲まれた自然豊かな立地。長崎北部・佐世保観光の拠点に最適。"},
+
+{id:21,pref:"長崎",name:"大崎自然公園キャンプ場",area:"長崎県西海市大瀬戸町",lat:32.858,lng:129.680,
+ hot:true,elec:true,edet:"一部 AC電源",onsen:false,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"大村湾に突き出た半島の海岸沿い。常設テントあり。海水浴・シュノーケリングも楽しめる西海国立公園内。"},
+
+{id:22,pref:"長崎",name:"小浜温泉オートキャンプ場",area:"長崎県雲仙市小浜町",lat:32.707,lng:130.175,
+ hot:true,elec:true,edet:"AC電源",onsen:true,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"🌟日本一長い足湯で有名な小浜温泉の近く。雲仙・天草の観光拠点。場内または徒歩圏内で温泉を満喫できる。"},
+
+// ━━━━━ 大分県 (9箇所) ━━━━━
+{id:23,pref:"大分",name:"久住高原オートビレッジ",area:"大分県竹田市久住町",lat:33.039,lng:131.251,
+ hot:true,elec:true,edet:"20A",onsen:true,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"🌟西日本最大級のオートキャンプ場。電源20A完備。場内に温泉施設（露天風呂・家族風呂）。くじゅう連山パノラマ絶景。"},
+
+{id:24,pref:"大分",name:"くじゅうやまなみキャンプ村",area:"大分県玖珠郡九重町",lat:33.147,lng:131.145,
+ hot:true,elec:true,edet:"AC電源・水道付き区画あり",onsen:true,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"🌟場内温泉「やまなみの湯」あり。やまなみハイウェイ沿い。標高約1,000mで夏も快適。ケビン・バンガローも充実。"},
+
+{id:25,pref:"大分",name:"オートキャンプ竜門",area:"大分県玖珠郡九重町田野",lat:33.151,lng:131.173,
+ hot:true,elec:true,edet:"AC電源（一部区画）",onsen:true,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"🌟龍門の滝まで徒歩10分。場内に源泉かけ流し温泉＋貸切家族風呂あり。全35区画。川遊び・渓流釣りも楽しめる。"},
+
+{id:26,pref:"大分",name:"YUNOMORI CAMP SITE",area:"大分県玖珠郡玖珠町",lat:33.238,lng:131.148,
+ hot:true,elec:true,edet:"AC電源（オートサイト全区画）",onsen:true,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"🌟隣接施設「湯の森くす」で源泉かけ流し温泉を楽しめる。オート・フリー・林間サイットあり。玖珠ICから約10分。"},
+
+{id:27,pref:"大分",name:"バルンバルンの森（耶馬渓）",area:"大分県中津市耶馬渓町",lat:33.612,lng:131.168,
+ hot:true,elec:true,edet:"ツリーハウス・星空サイト等に電源",onsen:false,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"耶馬渓の奇岩・渓流沿い。人気のツリーハウスサイットあり。洗い場は温水完備で冬も快適。水遊び・釣りも可。"},
+
+{id:28,pref:"大分",name:"くじゅうネイチャーパーク",area:"大分県竹田市久住町",lat:33.058,lng:131.232,
+ hot:true,elec:true,edet:"AC電源（区画サイト）",onsen:false,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"くじゅう連山を正面に望む大展望の高原キャンプ場。阿蘇くじゅう国立公園内。トレッキング・サイクリングの拠点に最適。"},
+
+{id:29,pref:"大分",name:"きのこの里（奥別府 かいがけ温泉）",area:"大分県由布市庄内町",lat:33.263,lng:131.398,
+ hot:true,elec:true,edet:"AC電源",onsen:true,auto:true,
+ ci:"要確認",co:"要確認",price:"要確認",
+ notes:"🌟由布岳を望む別府の奥座敷。場内に天然温泉あり。由布院・別府の観光拠点としても好立地。"},
+
+{id:30,pref:"大分",name:"るるパークオートキャンプ場",area:"大分県杵築市山香町",lat:33.422,lng:131.624,
+ hot:true,elec:true,edet:"全25区画 AC電源 500W",onsen:false,auto:true,
+ ci:"14:00〜",co:"〜11:00",price:"要確認",
+ notes:"大分農業文化公園内。全25区画すべてAC電源（500W）完備。場内アクティビティ充実でファミリーに人気の高規格場。"},
+
+{id:31,pref:"大分",name:"グリーンパーク大山（日田）",area:"大分県日田市大山町",lat:33.318,lng:130.953,
+ hot:true,elec:"要確認",edet:"要確認",onsen:false,auto:true,
+ ci:"要確認",co:"要確認",price:"要確認",
+ notes:"大山川沿いの自然豊かなキャンプ場。梅・柿・栗の里として有名な日田市大山町。日田温泉まで車約30分。"},
+
+// ━━━━━ 熊本県 (10箇所) ━━━━━
+{id:32,pref:"熊本",name:"蔵迫温泉さくら オートキャンプ場",area:"熊本県阿蘇郡小国町",lat:33.121,lng:131.082,
+ hot:true,elec:true,edet:"AC電源",onsen:true,auto:true,
+ ci:"〜18:00",co:"〜11:00",price:"要確認",
+ notes:"🌟自家源泉かけ流し100%の温泉（何度でも入浴可）＋サウナ完備。九重連山＋阿蘇外輪山の絶景。ファミリーに人気。"},
+
+{id:33,pref:"熊本",name:"山鳥の森オートキャンプ場",area:"熊本県阿蘇郡南小国町",lat:33.115,lng:131.075,
+ hot:true,elec:true,edet:"AC電源",onsen:true,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"🌟場内に天然温泉「山鳥の湯」あり。黒川温泉・大観峰まで車10〜15分。渓谷沿いで川遊びも可能。"},
+
+{id:34,pref:"熊本",name:"ごんべえ村キャンプ場",area:"熊本県阿蘇郡南小国町",lat:33.102,lng:131.081,
+ hot:true,elec:"要確認",edet:"要確認",onsen:false,auto:true,
+ ci:"要確認",co:"要確認",price:"要確認",
+ notes:"里山農家が営む標高750mの山里キャンプ場。全天候ドームサイットあり。黒川温泉まで車約10分。牛・馬との触れ合いも。"},
+
+{id:35,pref:"熊本",name:"茶屋の原キャンプ場",area:"熊本県阿蘇郡南小国町",lat:33.087,lng:131.082,
+ hot:true,elec:"要確認",edet:"要確認",onsen:false,auto:true,
+ ci:"9:00〜16:00",co:"〜11:00",price:"要確認",
+ notes:"南小国町の自然豊かなオートフリーキャンプ場。黒川温泉まで車約5分。川遊び可能。満天の星空が美しい。"},
+
+{id:36,pref:"熊本",name:"古代の里キャンプ村",area:"熊本県阿蘇市",lat:32.975,lng:131.092,
+ hot:true,elec:"要確認",edet:"要確認",onsen:false,auto:true,
+ ci:"要確認",co:"要確認",price:"要確認",
+ notes:"阿蘇市の清流沿い。ヤマメのつかみ取り体験が子供に大人気。コテージ・バンガロー完備。内牧温泉まで車10分。"},
+
+{id:37,pref:"熊本",name:"阿蘇坊中野営場",area:"熊本県阿蘇市黒川",lat:32.913,lng:131.099,
+ hot:"要確認",elec:"要確認",edet:"要確認",onsen:false,auto:true,
+ ci:"要確認",co:"要確認",price:"低価格（市営）",
+ notes:"阿蘇中岳を眼前に望む圧巻の絶景。市営で低価格。内牧温泉まで車約10分。やまなみハイウェイ探索の拠点に最適。"},
+
+{id:38,pref:"熊本",name:"御池の湯オートキャンプ場",area:"熊本県阿蘇郡南阿蘇村",lat:32.828,lng:131.062,
+ hot:true,elec:true,edet:"AC電源",onsen:true,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"🌟場内温泉「御池の湯」あり。南阿蘇外輪山の静かな環境。根子岳・高岳を望む。白川水源も近く南阿蘇観光に最適。"},
+
+{id:39,pref:"熊本",name:"みどりの村キャンプ場（竜洞山）",area:"熊本県天草市新和町",lat:32.524,lng:130.140,
+ hot:true,elec:true,edet:"AC電源",onsen:false,auto:true,
+ ci:"14:00〜",co:"〜11:00",price:"要確認",
+ notes:"天草の豊かな自然に囲まれた竜洞山麓のキャンプ場。宿泊・オートキャンプに対応。天草の島巡り・マリンレジャーの拠点。"},
+
+{id:40,pref:"熊本",name:"天草とどろきヴィレッジ",area:"熊本県天草市",lat:32.470,lng:130.222,
+ hot:true,elec:"要確認",edet:"要確認",onsen:false,auto:true,
+ ci:"要確認",co:"要確認",price:"要確認",
+ notes:"川遊び・森林浴・バーベキューが楽しめる天草の大自然キャンプ場。イルカウォッチング観光の拠点にもなる。"},
+
+{id:41,pref:"熊本",name:"五木村キャンプ場（子守唄の里）",area:"熊本県球磨郡五木村",lat:32.520,lng:130.873,
+ hot:true,elec:"要確認",edet:"要確認",onsen:true,auto:true,
+ ci:"要確認",co:"要確認",price:"要確認",
+ notes:"🌟秘境「子守唄の里」五木村の清流沿い。村内に温泉施設あり。渓谷美と星空が絶品。人吉ICから約40分。"},
+
+// ━━━━━ 追加（口コミ人気・見落とし補完） ━━━━━
+{id:42,pref:"福岡",name:"OHANA CAMP&BBQ",area:"福岡県糸島市志摩野北",lat:33.600,lng:130.178,
+ hot:true,elec:true,edet:"AC電源",onsen:false,auto:true,
+ ci:"13:00〜",co:"〜11:00",price:"要確認",
+ notes:"糸島の青い海を目の前に望むオーシャンビューキャンプ場。ビーチ直結サイット。福岡市内から車約40分。サンセットが絶景。"},
+
+{id:43,pref:"佐賀",name:"波戸岬キャンプ場",area:"佐賀県唐津市鎮西町波戸",lat:33.502,lng:130.010,
+ hot:true,elec:true,edet:"AC電源 15A/1,500W（オートサイト）",onsen:false,auto:true,
+ ci:"〜18:00（16:30までに連絡）",co:"要確認",price:"要確認",
+ notes:"玄海国定公園・東松浦半島最北端の絶景岬キャンプ場。24時間温水シャワー完備。海を見ながらキャンプ。通年営業（水曜定休、繁忙期無休）。唐津の観光拠点。"},
+
+{id:44,pref:"大分",name:"常聖 天空の杜",area:"大分県竹田市",lat:32.950,lng:131.370,
+ hot:true,elec:true,edet:"AC電源（オートサイト全区画）",onsen:true,auto:true,
+ ci:"要確認",co:"要確認",price:"要確認",
+ notes:"🌟貸切家族風呂温泉「Spa Kū 空」完備（内風呂・露天棚湯・サウナ・水風呂）。電源付きオートサイット・展望サイット・フリーサイット選択可。九州アルプスの絶景。"},
+
+{id:45,pref:"大分",name:"長崎鼻ビーチリゾート",area:"大分県豊後高田市見目",lat:33.609,lng:131.567,
+ hot:true,elec:"要確認",edet:"グランピング棟に設備完備",onsen:false,auto:true,
+ ci:"15:00〜17:00",co:"9:00〜10:00",price:"要確認",
+ notes:"国東半島北端の天然海岸。目の前で海水浴・シーカヤック・釣りが楽しめる。キャンピングトレーラーハウス・海見え常設テントあり。夕日が圧巻。"},
+
+{id:46,pref:"熊本",name:"木魂館キャンプ場（学びやの里）",area:"熊本県阿蘇郡小国町北里",lat:33.081,lng:131.073,
+ hot:true,elec:true,edet:"AC電源（一部区画）",onsen:true,auto:false,
+ ci:"10:00〜",co:"〜翌16:00",price:"3,000円〜（テントサイト1組）",
+ notes:"🌟涌蓋山（小国富士）を正面に望む圧巻の絶景。場内に天然温泉あり。フリーサイット（車乗り入れ不可）。ウォシュレット完備。黒川温泉まで車約15分。"},
+];
+
+const PC = {福岡:"#e74c3c",佐賀:"#e67e22",長崎:"#16a085",大分:"#2980b9",熊本:"#27ae60"};
+let curPref = 'all';
+const feats = new Set();
+const marks = [];
+
+const map = L.map('map').setView([33.15,130.65],8);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  attribution:'© <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors',maxZoom:18
+}).addTo(map);
+
+camps.forEach(c=>{
+  const col = PC[c.pref];
+  const icon = L.divIcon({
+    className:'',
+    html:`<div style="width:26px;height:26px;background:${col};border:3px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:9px;">${c.id}</div>`,
+    iconSize:[26,26],iconAnchor:[13,13]
+  });
+  const b = [
+    c.onsen?`<span style="background:#c0392b;color:#fff;padding:2px 5px;border-radius:4px;font-size:11px;">♨温泉</span>`:'',
+    c.elec===true?`<span style="background:#e67e22;color:#fff;padding:2px 5px;border-radius:4px;font-size:11px;">⚡${c.edet}</span>`:'',
+    c.auto?`<span style="background:#2980b9;color:#fff;padding:2px 5px;border-radius:4px;font-size:11px;">🚗オート</span>`:'',
+    c.hot===true?`<span style="background:#16a085;color:#fff;padding:2px 5px;border-radius:4px;font-size:11px;">🚿お湯OK</span>`:'',
+  ].join(' ');
+  const pop = L.popup({maxWidth:295}).setContent(`
+    <div style="font-family:'Hiragino Kaku Gothic ProN','Meiryo',sans-serif;">
+      <div style="font-size:10px;color:#999;margin-bottom:2px;">${c.pref}県 / ${c.area}</div>
+      <div style="font-size:13px;font-weight:bold;margin-bottom:7px;color:#111;">${c.id}. ${c.name}</div>
+      <div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:8px;">${b}</div>
+      <table style="font-size:11.5px;width:100%;border-collapse:collapse;">
+        <tr><td style="color:#888;padding:2px 4px;white-space:nowrap;">電源容量</td><td style="padding:2px 4px;font-weight:bold;">${c.edet}</td></tr>
+        <tr><td style="color:#888;padding:2px 4px;white-space:nowrap;">チェックイン</td><td style="padding:2px 4px;">${c.ci}</td></tr>
+        <tr><td style="color:#888;padding:2px 4px;white-space:nowrap;">チェックアウト</td><td style="padding:2px 4px;">${c.co}</td></tr>
+        <tr><td style="color:#888;padding:2px 4px;white-space:nowrap;">料金目安</td><td style="padding:2px 4px;color:#2980b9;font-weight:bold;">${c.price}</td></tr>
+      </table>
+      <div style="margin-top:8px;font-size:11px;color:#555;line-height:1.5;border-top:1px solid #eee;padding-top:6px;">${c.notes}</div>
+    </div>
+  `);
+  const m = L.marker([c.lat,c.lng],{icon}).addTo(map).bindPopup(pop);
+  marks.push({m,c});
+});
+
+function ikon(v){
+  return v===true?'<span class="iy">✅</span>':v===false?'<span class="in">❌</span>':'<span class="iq">⚠</span>';
+}
+
+function buildTable(list){
+  const tb = document.getElementById('tb');
+  tb.innerHTML='';
+  list.forEach(c=>{
+    const col = PC[c.pref];
+    const eDisp = c.elec===true
+      ?`<span class="iy">✅</span><br><small style="color:#c0392b;font-size:.67rem;">${c.edet}</small>`
+      : ikon(c.elec);
+    const oDisp = c.onsen===true?'<span class="ob">♨あり</span>':'<span style="color:#ccc">—</span>';
+    const tr = document.createElement('tr');
+    if(c.onsen===true) tr.classList.add('hl');
+    tr.innerHTML=`
+      <td style="font-weight:bold;color:#aaa;font-size:.75rem;">${c.id}</td>
+      <td class="tl"><span class="pb" style="background:${col}">${c.pref}</span></td>
+      <td class="tl"><div class="cn">${c.name}</div><div class="ca">📍${c.area}</div></td>
+      <td>${ikon(c.hot)}</td>
+      <td>${eDisp}</td>
+      <td>${oDisp}</td>
+      <td>${c.auto?'<span class="iy">✅</span>':'<span class="in">❌</span>'}</td>
+      <td class="tc">${c.ci}</td>
+      <td class="tc">${c.co}</td>
+      <td class="pc">${c.price}</td>
+      <td class="nc">${c.notes}</td>
+    `;
+    tr.style.cursor='pointer';
+    tr.addEventListener('click',()=>{
+      map.setView([c.lat,c.lng],13);
+      marks.find(x=>x.c.id===c.id)?.m.openPopup();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+    tb.appendChild(tr);
+  });
+  document.getElementById('cnt').textContent=`${list.length}箇所 表示中`;
+}
+
+function filtered(){
+  return camps.filter(c=>{
+    if(curPref!=='all'&&c.pref!==curPref) return false;
+    if(feats.has('onsen')&&c.onsen!==true) return false;
+    if(feats.has('electric')&&c.elec!==true) return false;
+    if(feats.has('auto')&&!c.auto) return false;
+    return true;
+  });
+}
+
+function apply(){
+  const list=filtered();
+  buildTable(list);
+  marks.forEach(({m,c})=>{ list.includes(c)?map.addLayer(m):map.removeLayer(m); });
+}
+
+function fPref(pref,btn){
+  curPref=pref;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  apply();
+  if(pref==='all'){
+    map.setView([33.15,130.65],8);
+  } else {
+    const cc=camps.filter(c=>c.pref===pref);
+    if(cc.length){
+      const lats=cc.map(c=>c.lat),lngs=cc.map(c=>c.lng);
+      map.fitBounds([[Math.min(...lats)-.12,Math.min(...lngs)-.15],[Math.max(...lats)+.12,Math.max(...lngs)+.15]]);
+    }
+  }
+}
+
+function fFeat(f,btn){
+  feats.has(f)?feats.delete(f):feats.add(f);
+  btn.classList.toggle('on');
+  apply();
+}
+
+buildTable(camps);
+</script>
+</body>
+</html>

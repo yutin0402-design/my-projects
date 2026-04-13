@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>老後生活費計算ツール</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Meiryo", sans-serif;
+      background: #f0f4f8;
+      color: #2d3748;
+      padding: 24px 16px;
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; text-align: center; margin-bottom: 8px; color: #1a365d; }
+    .subtitle { text-align: center; font-size: 0.85rem; color: #718096; margin-bottom: 24px; }
+    .container { max-width: 720px; margin: 0 auto; display: grid; gap: 16px; }
+
+    .card {
+      background: #fff; border-radius: 12px; padding: 20px 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .card h2 {
+      font-size: 0.95rem; font-weight: 700; color: #4a5568;
+      margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #ebf4ff;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .badge {
+      font-size: 0.7rem; background: #ebf8ff; color: #2b6cb0;
+      padding: 2px 7px; border-radius: 99px; font-weight: 600;
+    }
+    .field {
+      display: grid; grid-template-columns: 1fr 180px;
+      align-items: center; gap: 12px; margin-bottom: 14px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    label { font-size: 0.9rem; color: #4a5568; }
+    label .hint { display: block; font-size: 0.75rem; color: #a0aec0; margin-top: 2px; }
+    .input-wrap { display: flex; align-items: center; gap: 4px; }
+    input[type="number"] {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 8px;
+      font-size: 0.95rem; text-align: right; background: #f7fafc;
+      transition: border-color 0.2s, background 0.2s;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type="number"]:focus { outline: none; border-color: #4299e1; background: #fff; }
+    input[type="number"].mf-synced {
+      background: #ebf8ff; border-color: #63b3ed; color: #2b6cb0; font-weight: 600;
+    }
+    .unit { font-size: 0.85rem; color: #718096; white-space: nowrap; min-width: 28px; }
+
+    /* ---- MF連携ゾーン ---- */
+    .mf-card { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .mf-card h2 {
+      font-size: 0.95rem; font-weight: 700; color: #4a5568;
+      margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #ebf4ff;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .mf-logo { font-size: 0.85rem; font-weight: 800; color: #00aacc; letter-spacing: -0.5px; }
+
+    .drop-zone {
+      border: 2px dashed #bee3f8; border-radius: 10px; padding: 28px 16px;
+      text-align: center; cursor: pointer; transition: background 0.2s, border-color 0.2s;
+      background: #f7fdff;
+    }
+    .drop-zone:hover, .drop-zone.drag-over { background: #ebf8ff; border-color: #4299e1; }
+    .drop-zone .icon { font-size: 2rem; margin-bottom: 8px; }
+    .drop-zone .main-text { font-size: 0.9rem; color: #2b6cb0; font-weight: 600; margin-bottom: 4px; }
+    .drop-zone .sub-text { font-size: 0.78rem; color: #a0aec0; }
+    .drop-zone input[type="file"] { display: none; }
+
+    .mf-steps {
+      display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .mf-step {
+      flex: 1; min-width: 140px; background: #f7fafc; border-radius: 8px;
+      padding: 10px 12px; font-size: 0.78rem; color: #4a5568; line-height: 1.6;
+    }
+    .mf-step strong { color: #2b6cb0; display: block; margin-bottom: 2px; font-size: 0.8rem; }
+
+    /* 解析結果テーブル */
+    #mfResult { margin-top: 16px; display: none; }
+    .mf-summary {
+      display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .mf-summary-item {
+      background: #ebf8ff; border-radius: 8px; padding: 8px 14px;
+      font-size: 0.8rem; color: #2b6cb0;
+    }
+    .mf-summary-item strong { font-size: 1rem; display: block; }
+
+    .mf-table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    thead tr { background: #f7fafc; }
+    th { padding: 8px 10px; text-align: left; color: #718096; font-weight: 600; white-space: nowrap; }
+    th.num, td.num { text-align: right; }
+    td { padding: 7px 10px; border-top: 1px solid #edf2f7; vertical-align: middle; }
+    tr.excluded td { opacity: 0.4; }
+    .cat-check { width: 15px; height: 15px; cursor: pointer; accent-color: #4299e1; }
+    .bar-wrap { width: 80px; height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
+    .bar-fill { height: 100%; background: #4299e1; border-radius: 99px; }
+
+    .mf-apply-btn {
+      margin-top: 14px; width: 100%; padding: 10px; background: #2b6cb0; color: #fff;
+      border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .mf-apply-btn:hover { background: #2c5282; }
+    .mf-clear-btn {
+      margin-top: 8px; width: 100%; padding: 7px; background: transparent; color: #a0aec0;
+      border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.82rem; cursor: pointer;
+    }
+    .mf-clear-btn:hover { color: #718096; border-color: #cbd5e0; }
+
+    .mf-error {
+      margin-top: 12px; background: #fff5f5; border: 1px solid #fed7d7;
+      border-radius: 8px; padding: 12px 14px; font-size: 0.82rem; color: #c53030;
+    }
+
+    /* ---- 結果カード ---- */
+    .result-card {
+      background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+      border-radius: 12px; padding: 24px; color: #fff;
+      box-shadow: 0 4px 12px rgba(43,108,176,0.3);
+    }
+    .result-card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 20px; opacity: 0.9; }
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .result-item { background: rgba(255,255,255,0.12); border-radius: 8px; padding: 12px 16px; }
+    .result-item .label { font-size: 0.78rem; opacity: 0.8; margin-bottom: 4px; }
+    .result-item .value { font-size: 1.2rem; font-weight: 700; }
+    .result-item .value.big { font-size: 1.5rem; }
+    .result-item.highlight { background: rgba(255,255,255,0.2); grid-column: 1 / -1; }
+    .shortage { color: #fc8181; }
+    .surplus { color: #68d391; }
+    .gauge-wrap { margin-top: 16px; }
+    .gauge-label { display: flex; justify-content: space-between; font-size: 0.78rem; opacity: 0.8; margin-bottom: 6px; }
+    .gauge-bar { height: 10px; border-radius: 99px; background: rgba(255,255,255,0.2); overflow: hidden; }
+    .gauge-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+    .gauge-fill.ok { background: #68d391; }
+    .gauge-fill.warn { background: #f6e05e; }
+    .gauge-fill.ng { background: #fc8181; }
+
+    /* ---- 計算式 ---- */
+    .formula-card { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .formula-card h2 { font-size: 0.95rem; font-weight: 700; color: #4a5568; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #ebf4ff; }
+    .formula { background: #f7fafc; border-radius: 8px; padding: 14px 16px; font-size: 0.82rem; color: #4a5568; line-height: 1.8; margin-bottom: 10px; }
+    .formula strong { color: #2b6cb0; }
+    .note { font-size: 0.78rem; color: #a0aec0; line-height: 1.7; }
+
+    @media (max-width: 500px) {
+      .field { grid-template-columns: 1fr; }
+      .result-grid { grid-template-columns: 1fr; }
+      .result-item.highlight { grid-column: 1; }
+      .mf-steps { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>老後生活費 計算ツール</h1>
+<p class="subtitle">老後に必要な資金と不足額をシミュレーションします</p>
+
+<div class="container">
+
+  <!-- MF連携カード -->
+  <div class="mf-card">
+    <h2>
+      <span class="mf-logo">マネーフォワード ME</span> 連携
+      <span class="badge">CSV取込</span>
+    </h2>
+
+    <div class="mf-steps">
+      <div class="mf-step"><strong>① CSVをDL</strong>家計簿 → 入出金 →「CSVダウンロード」<br>（プレミアム会員）</div>
+      <div class="mf-step"><strong>② ここにドロップ</strong>またはクリックしてファイルを選択</div>
+      <div class="mf-step"><strong>③ カテゴリ確認</strong>含めるカテゴリを選んで反映</div>
+    </div>
+
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="csvFile" accept=".csv">
+      <div class="icon">📂</div>
+      <div class="main-text">CSVファイルをドラッグ＆ドロップ</div>
+      <div class="sub-text">またはクリックしてファイルを選択</div>
+    </div>
+
+    <div id="mfError" class="mf-error" style="display:none"></div>
+
+    <div id="mfResult">
+      <div class="mf-summary" id="mfSummary"></div>
+      <div class="mf-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32px"></th>
+              <th>カテゴリ</th>
+              <th class="num">月平均</th>
+              <th class="num" style="min-width:110px">内訳</th>
+            </tr>
+          </thead>
+          <tbody id="mfTableBody"></tbody>
+          <tfoot id="mfTableFoot"></tfoot>
+        </table>
+      </div>
+      <button class="mf-apply-btn" id="mfApplyBtn">月々の生活費に反映する</button>
+      <button class="mf-clear-btn" id="mfClearBtn">クリア</button>
+    </div>
+  </div>
+
+  <!-- 基本情報 -->
+  <div class="card">
+    <h2>基本情報</h2>
+    <div class="field">
+      <label>現在の年齢</label>
+      <div class="input-wrap">
+        <input type="number" id="currentAge" value="40" min="20" max="90">
+        <span class="unit">歳</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>退職予定年齢</label>
+      <div class="input-wrap">
+        <input type="number" id="retireAge" value="65" min="40" max="90">
+        <span class="unit">歳</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>想定寿命（平均余命）
+        <span class="hint">日本人平均：男性81歳・女性87歳</span>
+      </label>
+      <div class="input-wrap">
+        <input type="number" id="lifeAge" value="85" min="60" max="110">
+        <span class="unit">歳</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 支出 -->
+  <div class="card">
+    <h2>老後の支出 <span class="badge" id="mfSyncedBadge" style="display:none">MF連携済</span></h2>
+    <div class="field">
+      <label>月々の生活費
+        <span class="hint" id="expenseHint">食費・光熱費・交通費など</span>
+      </label>
+      <div class="input-wrap">
+        <input type="number" id="monthlyExpense" value="25" min="5" max="100">
+        <span class="unit">万円</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>介護・医療の予備費
+        <span class="hint">一時金として</span>
+      </label>
+      <div class="input-wrap">
+        <input type="number" id="medicalReserve" value="500" min="0" max="5000">
+        <span class="unit">万円</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>インフレ率（年率）
+        <span class="hint">物価上昇の想定</span>
+      </label>
+      <div class="input-wrap">
+        <input type="number" id="inflationRate" value="1.5" min="0" max="10" step="0.1">
+        <span class="unit">%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 収入・資産 -->
+  <div class="card">
+    <h2>老後の収入・現在の資産</h2>
+    <div class="field">
+      <label>月々の年金収入（手取り）
+        <span class="hint">国民年金＋厚生年金の合算</span>
+      </label>
+      <div class="input-wrap">
+        <input type="number" id="monthlyPension" value="14" min="0" max="100">
+        <span class="unit">万円</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>その他の月収（バイト等）</label>
+      <div class="input-wrap">
+        <input type="number" id="monthlyOther" value="0" min="0" max="100">
+        <span class="unit">万円</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>現在の金融資産</label>
+      <div class="input-wrap">
+        <input type="number" id="currentSavings" value="500" min="0" max="99999">
+        <span class="unit">万円</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>退職金（見込み）</label>
+      <div class="input-wrap">
+        <input type="number" id="retirement" value="1000" min="0" max="9999">
+        <span class="unit">万円</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>毎月の積立（退職まで）</label>
+      <div class="input-wrap">
+        <input type="number" id="monthlySaving" value="5" min="0" max="100">
+        <span class="unit">万円</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>資産運用利回り（年率）
+        <span class="hint">インデックス投資等の想定</span>
+      </label>
+      <div class="input-wrap">
+        <input type="number" id="returnRate" value="3" min="0" max="20" step="0.1">
+        <span class="unit">%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結果 -->
+  <div class="result-card">
+    <h2>シミュレーション結果</h2>
+    <div class="result-grid" id="resultGrid"></div>
+    <div class="gauge-wrap">
+      <div class="gauge-label">
+        <span>資産カバー率</span>
+        <span id="gaugeLabel"></span>
+      </div>
+      <div class="gauge-bar"><div class="gauge-fill" id="gaugeFill"></div></div>
+    </div>
+  </div>
+
+  <!-- 計算式 -->
+  <div class="formula-card">
+    <h2>計算式の説明</h2>
+    <div class="formula">
+      <strong>老後年数</strong> = 寿命 − 退職年齢<br>
+      <strong>退職時点の月額生活費</strong> = 現在の月額 × (1 + インフレ率)^退職まで年数<br>
+      <strong>老後の総支出</strong> = 月額生活費 × 12 × 老後年数 + 医療予備費<br>
+      <strong>年金等の総収入</strong> = (年金 + その他月収) × 12 × 老後年数<br>
+      <strong>必要総資金</strong> = 総支出 − 年金等総収入<br>
+      <strong>退職時の保有資産</strong> = 現在資産 × (1 + 利回り)^年数 + 毎月積立の将来価値 + 退職金<br>
+      <strong>不足額 / 余剰額</strong> = 退職時保有資産 − 必要総資金
+    </div>
+    <p class="note">
+      ※ インフレ調整は退職時点の生活費水準を基準に老後全体へ適用しています（簡略計算）。<br>
+      ※ 資産運用利回りは退職時点まで複利運用した場合の試算です。老後の取り崩し期の運用益は含みません。<br>
+      ※ 税金・社会保険料の変動は考慮していません。目安としてご活用ください。
+    </p>
+  </div>
+
+</div>
+
+<script>
+/* ===================== 計算ロジック ===================== */
+const calcIds = [
+  'currentAge','retireAge','lifeAge',
+  'monthlyExpense','medicalReserve','inflationRate',
+  'monthlyPension','monthlyOther','currentSavings','retirement','monthlySaving','returnRate'
+];
+
+function fmt(val) { return Math.round(val).toLocaleString('ja-JP') + '万円'; }
+
+function calculate() {
+  const v = {};
+  for (const id of calcIds) v[id] = parseFloat(document.getElementById(id).value) || 0;
+
+  const yearsToRetire   = Math.max(0, v.retireAge - v.currentAge);
+  const yearsAfterRetire = Math.max(0, v.lifeAge - v.retireAge);
+  const inflatedMonthly = v.monthlyExpense * Math.pow(1 + v.inflationRate / 100, yearsToRetire);
+  const totalExpense    = inflatedMonthly * 12 * yearsAfterRetire + v.medicalReserve;
+  const totalIncome     = (v.monthlyPension + v.monthlyOther) * 12 * yearsAfterRetire;
+  const required        = Math.max(0, totalExpense - totalIncome);
+
+  const r = v.returnRate / 100;
+  const assetGrowth = v.currentSavings * Math.pow(1 + r, yearsToRetire);
+  let savingsFV = 0;
+  if (r > 0) {
+    const rm = r / 12, n = yearsToRetire * 12;
+    savingsFV = v.monthlySaving * ((Math.pow(1 + rm, n) - 1) / rm);
+  } else {
+    savingsFV = v.monthlySaving * yearsToRetire * 12;
+  }
+  const totalAsset = assetGrowth + savingsFV + v.retirement;
+  const diff = totalAsset - required;
+  const coverRate = required > 0 ? Math.min(totalAsset / required * 100, 200) : 100;
+
+  document.getElementById('resultGrid').innerHTML = `
+    <div class="result-item"><div class="label">老後年数</div><div class="value">${yearsAfterRetire} 年</div></div>
+    <div class="result-item"><div class="label">退職時の月額生活費（インフレ後）</div><div class="value">${Math.round(inflatedMonthly * 10) / 10}万円/月</div></div>
+    <div class="result-item"><div class="label">老後の総支出</div><div class="value">${fmt(totalExpense)}</div></div>
+    <div class="result-item"><div class="label">年金等の総収入</div><div class="value">${fmt(totalIncome)}</div></div>
+    <div class="result-item"><div class="label">資産から必要な額</div><div class="value">${fmt(required)}</div></div>
+    <div class="result-item"><div class="label">退職時の保有資産（見込み）</div><div class="value">${fmt(totalAsset)}</div></div>
+    <div class="result-item highlight">
+      <div class="label">${diff >= 0 ? '余剰額（安心バッファ）' : '不足額（追加で必要な資金）'}</div>
+      <div class="value big ${diff >= 0 ? 'surplus' : 'shortage'}">${diff >= 0 ? '+' : ''}${fmt(diff)}</div>
+    </div>`;
+
+  const fill = document.getElementById('gaugeFill');
+  fill.style.width = Math.min(coverRate, 100) + '%';
+  fill.className = 'gauge-fill ' + (coverRate >= 100 ? 'ok' : coverRate >= 70 ? 'warn' : 'ng');
+  document.getElementById('gaugeLabel').textContent =
+    Math.round(coverRate) + '% ' + (coverRate >= 100 ? '✓ 充足' : '不足');
+}
+
+for (const id of calcIds) document.getElementById(id).addEventListener('input', calculate);
+calculate();
+
+/* ===================== MF CSV 連携 ===================== */
+
+// MFのCSVカラム定義（ヘッダー名で動的に取得）
+const MF_COL = { date: '日付', content: '内容', amount: '金額（円）', direction: '入/出', category: 'カテゴリ', subcategory: 'サブカテゴリ', transfer: '振替' };
+
+// 除外カテゴリ（デフォルト）
+const DEFAULT_EXCLUDE = new Set(['収入', '給与・賞与', '事業・副業', '年金', '贈与・補助金', '投資', '口座間送金']);
+
+let mfData = null; // { rows, months, categoryMap }
+
+/* ---- ファイル読み込み ---- */
+async function readCsvFile(file) {
+  const buf = await file.arrayBuffer();
+  // UTF-8 を試し、文字化けなら Shift-JIS で再試行
+  let text = new TextDecoder('utf-8').decode(buf);
+  if ((text.match(/\uFFFD/g) || []).length > 5) {
+    text = new TextDecoder('shift-jis').decode(buf);
+  }
+  return text;
+}
+
+/* ---- CSV パーサー（RFC 4180 準拠） ---- */
+function parseCsv(text) {
+  const rows = [];
+  // BOM 除去
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const lines = text.split(/\r?\n/);
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const cols = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (inQ) {
+        if (c === '"' && line[i+1] === '"') { cur += '"'; i++; }
+        else if (c === '"') inQ = false;
+        else cur += c;
+      } else {
+        if (c === '"') inQ = true;
+        else if (c === ',') { cols.push(cur.trim()); cur = ''; }
+        else cur += c;
+      }
+    }
+    cols.push(cur.trim());
+    rows.push(cols);
+  }
+  return rows;
+}
+
+/* ---- CSV 解析メイン ---- */
+function analyzeCsv(text) {
+  const rows = parseCsv(text);
+
+  // ヘッダー行を探す（「日付」を含む行）
+  let headerIdx = -1;
+  for (let i = 0; i < Math.min(rows.length, 10); i++) {
+    if (rows[i].includes('日付')) { headerIdx = i; break; }
+  }
+  if (headerIdx === -1) throw new Error('CSVのヘッダー行が見つかりません。マネーフォワード ME からダウンロードしたCSVか確認してください。');
+
+  const header = rows[headerIdx];
+  const colIdx = {};
+  for (const [key, name] of Object.entries(MF_COL)) {
+    const idx = header.findIndex(h => h.replace(/\s/g,'') === name.replace(/\s/g,''));
+    if (idx !== -1) colIdx[key] = idx;
+  }
+  if (colIdx.amount === undefined || colIdx.direction === undefined) {
+    throw new Error('必要な列（金額・入/出）が見つかりません。');
+  }
+
+  const dataRows = rows.slice(headerIdx + 1);
+  const validRows = [];
+  const monthSet = new Set();
+
+  for (const row of dataRows) {
+    if (row.length < 3) continue;
+    const direction = colIdx.direction !== undefined ? row[colIdx.direction] : '';
+    const transfer  = colIdx.transfer  !== undefined ? row[colIdx.transfer]  : '';
+
+    // 振替・収入を除外
+    if (transfer === 'true' || transfer === '1' || transfer === '○') continue;
+    if (direction === '収入') continue;
+
+    const rawAmt = (row[colIdx.amount] || '').replace(/,/g,'').replace(/[^\d.-]/g,'');
+    const amount = Math.abs(parseFloat(rawAmt) || 0);
+    if (amount === 0) continue;
+
+    const dateStr  = colIdx.date     !== undefined ? row[colIdx.date]     : '';
+    const category = colIdx.category !== undefined ? row[colIdx.category] : '未分類';
+
+    // 年月を取得
+    const m = dateStr.match(/(\d{4})[\/\-](\d{1,2})/);
+    if (m) monthSet.add(`${m[1]}-${m[2].padStart(2,'0')}`);
+
+    validRows.push({ amount, category, date: dateStr });
+  }
+
+  if (validRows.length === 0) throw new Error('支出データが見つかりませんでした。');
+
+  const months = monthSet.size || 1;
+
+  // カテゴリ別集計
+  const categoryMap = {};
+  for (const row of validRows) {
+    if (!categoryMap[row.category]) categoryMap[row.category] = 0;
+    categoryMap[row.category] += row.amount;
+  }
+
+  // 月平均に変換
+  for (const cat of Object.keys(categoryMap)) {
+    categoryMap[cat] = categoryMap[cat] / months;
+  }
+
+  return { categoryMap, months, monthSet: [...monthSet].sort() };
+}
+
+/* ---- UI 描画 ---- */
+function renderMfResult(data) {
+  mfData = data;
+  const { categoryMap, months, monthSet } = data;
+
+  // サマリ
+  const totalMonthly = Object.values(categoryMap).reduce((a,b) => a+b, 0);
+  const period = monthSet.length > 0
+    ? `${monthSet[0]} 〜 ${monthSet[monthSet.length-1]}`
+    : '';
+  document.getElementById('mfSummary').innerHTML = `
+    <div class="mf-summary-item"><strong>${months} ヶ月</strong>分のデータ</div>
+    <div class="mf-summary-item"><strong>${Math.round(totalMonthly).toLocaleString()} 円</strong>月平均支出</div>
+    ${period ? `<div class="mf-summary-item"><strong>${period}</strong></div>` : ''}
+  `;
+
+  // ソート（金額降順）
+  const sorted = Object.entries(categoryMap).sort((a,b) => b[1]-a[1]);
+  const maxAmt = sorted[0]?.[1] || 1;
+
+  const tbody = document.getElementById('mfTableBody');
+  tbody.innerHTML = '';
+  for (const [cat, avg] of sorted) {
+    const excluded = DEFAULT_EXCLUDE.has(cat);
+    const pct = Math.round(avg / maxAmt * 100);
+    const tr = document.createElement('tr');
+    if (excluded) tr.classList.add('excluded');
+    tr.innerHTML = `
+      <td><input type="checkbox" class="cat-check" data-cat="${cat}" ${excluded ? '' : 'checked'}></td>
+      <td>${cat}</td>
+      <td class="num">${Math.round(avg / 10000 * 10) / 10} 万円</td>
+      <td class="num">
+        <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div>
+      </td>`;
+    tbody.appendChild(tr);
+  }
+
+  // フッター（合計）
+  updateFooter();
+
+  document.getElementById('mfResult').style.display = 'block';
+  document.getElementById('mfError').style.display = 'none';
+
+  // チェックボックス変更
+  tbody.querySelectorAll('.cat-check').forEach(cb => {
+    cb.addEventListener('change', e => {
+      const tr = e.target.closest('tr');
+      tr.classList.toggle('excluded', !e.target.checked);
+      updateFooter();
+    });
+  });
+}
+
+function getCheckedTotal() {
+  const checked = document.querySelectorAll('.cat-check:checked');
+  let total = 0;
+  checked.forEach(cb => {
+    const cat = cb.dataset.cat;
+    total += (mfData?.categoryMap[cat] || 0);
+  });
+  return total;
+}
+
+function updateFooter() {
+  const total = getCheckedTotal();
+  const totalMan = Math.round(total / 10000 * 10) / 10;
+  document.getElementById('mfTableFoot').innerHTML = `
+    <tr style="font-weight:700; background:#f7fafc;">
+      <td colspan="2" style="padding:8px 10px; border-top:2px solid #e2e8f0;">選択カテゴリ 合計</td>
+      <td class="num" style="padding:8px 10px; border-top:2px solid #e2e8f0;">${totalMan} 万円</td>
+      <td class="num" style="border-top:2px solid #e2e8f0;"></td>
+    </tr>`;
+}
+
+function showMfError(msg) {
+  const el = document.getElementById('mfError');
+  el.textContent = msg;
+  el.style.display = 'block';
+  document.getElementById('mfResult').style.display = 'none';
+}
+
+/* ---- ドロップゾーン ---- */
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('csvFile');
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(file);
+});
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) processFile(fileInput.files[0]);
+});
+
+async function processFile(file) {
+  if (!file.name.endsWith('.csv')) {
+    showMfError('CSVファイル（.csv）を選択してください。');
+    return;
+  }
+  try {
+    const text = await readCsvFile(file);
+    const data = analyzeCsv(text);
+    renderMfResult(data);
+  } catch(e) {
+    showMfError(e.message);
+  }
+}
+
+/* ---- 反映ボタン ---- */
+document.getElementById('mfApplyBtn').addEventListener('click', () => {
+  const total = getCheckedTotal();
+  const totalMan = Math.round(total / 10000 * 10) / 10;
+  const input = document.getElementById('monthlyExpense');
+  input.value = totalMan;
+  input.classList.add('mf-synced');
+
+  document.getElementById('mfSyncedBadge').style.display = '';
+  document.getElementById('expenseHint').textContent = 'マネーフォワード ME のデータより自動入力';
+  calculate();
+});
+
+/* ---- クリアボタン ---- */
+document.getElementById('mfClearBtn').addEventListener('click', () => {
+  mfData = null;
+  document.getElementById('mfResult').style.display = 'none';
+  document.getElementById('mfError').style.display = 'none';
+  document.getElementById('mfSyncedBadge').style.display = 'none';
+  document.getElementById('expenseHint').textContent = '食費・光熱費・交通費など';
+  const input = document.getElementById('monthlyExpense');
+  input.classList.remove('mf-synced');
+  fileInput.value = '';
+});
+</script>
+</body>
+</html>

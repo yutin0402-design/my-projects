@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>矢野巨峰園 | 在庫管理</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --grape-deep: #3d1a5c;
+      --grape-mid: #6b3a8a;
+      --grape-light: #9b6abd;
+      --grape-pale: #e8d5f5;
+      --grape-blush: #f5eef9;
+      --green-mid: #4a7c2f;
+      --green-light: #7ab648;
+      --cream: #faf7f2;
+      --text-dark: #2a1f1a;
+      --text-mid: #5a4a3a;
+      --danger: #c0392b;
+      --warn: #e67e22;
+      --ok: #27ae60;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--cream);
+      color: var(--text-dark);
+      font-size: 14px;
+    }
+
+    /* ヘッダー */
+    header {
+      background: var(--grape-deep);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    header h1 { font-size: 1.2rem; font-weight: 500; letter-spacing: .05em; }
+    header small { font-size: .75rem; opacity: .7; display: block; margin-top: 2px; }
+    .header-date { font-size: .8rem; opacity: .8; }
+
+    /* タブ */
+    .tabs {
+      display: flex;
+      background: var(--grape-mid);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      padding: 12px 20px;
+      color: rgba(255,255,255,.7);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: .85rem;
+      font-family: inherit;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: all .2s;
+    }
+    .tab-btn:hover { color: #fff; background: rgba(255,255,255,.1); }
+    .tab-btn.active { color: #fff; border-bottom-color: var(--grape-pale); background: rgba(255,255,255,.15); }
+
+    /* メインコンテンツ */
+    main { padding: 20px; max-width: 1200px; margin: 0 auto; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* サマリーカード */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .summary-card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      border-left: 4px solid var(--grape-light);
+    }
+    .summary-card.warn-card { border-left-color: var(--warn); }
+    .summary-card.danger-card { border-left-color: var(--danger); }
+    .summary-card .label { font-size: .75rem; color: var(--text-mid); margin-bottom: 6px; }
+    .summary-card .value { font-size: 1.6rem; font-weight: 700; color: var(--grape-deep); }
+    .summary-card.warn-card .value { color: var(--warn); }
+    .summary-card.danger-card .value { color: var(--danger); }
+
+    /* ツールバー */
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .toolbar .spacer { flex: 1; }
+
+    /* ボタン */
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .85rem;
+      font-weight: 500;
+      transition: all .15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--grape-mid); color: #fff; }
+    .btn-primary:hover { background: var(--grape-deep); }
+    .btn-secondary { background: #fff; color: var(--grape-mid); border: 1px solid var(--grape-light); }
+    .btn-secondary:hover { background: var(--grape-pale); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #a93226; }
+    .btn-sm { padding: 4px 10px; font-size: .78rem; }
+    .btn-green { background: var(--green-mid); color: #fff; }
+    .btn-green:hover { background: #3a6020; }
+
+    /* 検索ボックス */
+    .search-box {
+      padding: 8px 12px;
+      border: 1px solid #d0c8e0;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: .85rem;
+      width: 200px;
+      background: #fff;
+    }
+    .search-box:focus { outline: none; border-color: var(--grape-light); }
+
+    /* テーブル */
+    .table-wrap { overflow-x: auto; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th {
+      background: var(--grape-deep);
+      color: #fff;
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 500;
+      font-size: .82rem;
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f0ebf8;
+      font-size: .83rem;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--grape-blush); }
+
+    /* 在庫ステータス */
+    .stock-ok { color: var(--ok); font-weight: 700; }
+    .stock-warn { color: var(--warn); font-weight: 700; }
+    .stock-danger { color: var(--danger); font-weight: 700; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: .75rem;
+      font-weight: 500;
+    }
+    .badge-fungicide { background: #dbe8f5; color: #1a5276; }
+    .badge-insecticide { background: #fce8d5; color: #784212; }
+    .badge-herbicide { background: #d5f5e3; color: #1e8449; }
+    .badge-growth { background: #f9e4f5; color: #6c3483; }
+    .badge-other { background: #eee; color: #555; }
+    .badge-consumable { background: #e8f8f5; color: #148f77; }
+
+    /* 期限警告 */
+    .expiry-danger { color: var(--danger); font-weight: 700; }
+    .expiry-warn { color: var(--warn); font-weight: 700; }
+
+    /* モーダル */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 32px rgba(0,0,0,.25);
+    }
+    .modal h2 { font-size: 1.1rem; color: var(--grape-deep); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--grape-pale); }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: .82rem; color: var(--text-mid); margin-bottom: 4px; font-weight: 500; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d0c8e0;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: .85rem;
+      background: #fff;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--grape-light);
+      box-shadow: 0 0 0 3px rgba(155,106,189,.15);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+    .required::after { content: ' *'; color: var(--danger); }
+
+    /* 使用記録タブ */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--grape-deep);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--grape-pale);
+    }
+
+    /* 空状態 */
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-mid);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; opacity: .5; }
+
+    /* 印刷 */
+    @media print {
+      .tabs, .toolbar, .btn, header button, .modal-overlay { display: none !important; }
+      .tab-panel { display: block !important; }
+      body { background: #fff; }
+    }
+
+    /* レスポンシブ */
+    @media (max-width: 600px) {
+      main { padding: 12px; }
+      .form-row { grid-template-columns: 1fr; }
+      th, td { padding: 7px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🍇 矢野巨峰園　在庫管理システム</h1>
+    <small>農薬・消耗品の在庫・使用記録</small>
+  </div>
+  <div class="header-date" id="headerDate"></div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('dashboard')">📊 ダッシュボード</button>
+  <button class="tab-btn" onclick="switchTab('pesticide')">🧪 農薬在庫</button>
+  <button class="tab-btn" onclick="switchTab('consumable')">📦 消耗品在庫</button>
+  <button class="tab-btn" onclick="switchTab('usage')">📋 農薬使用記録</button>
+  <button class="tab-btn" onclick="switchTab('inout')">🔄 入出庫記録</button>
+</div>
+
+<main>
+
+  <!-- ダッシュボード -->
+  <div class="tab-panel active" id="tab-dashboard">
+    <div class="summary-grid" id="summaryCards"></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <div>
+        <div class="section-title">⚠️ 在庫不足（農薬）</div>
+        <div class="table-wrap">
+          <table id="dashLowPesticide">
+            <thead><tr><th>農薬名</th><th>在庫</th><th>最低在庫</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">⚠️ 在庫不足（消耗品）</div>
+        <div class="table-wrap">
+          <table id="dashLowConsumable">
+            <thead><tr><th>品名</th><th>在庫</th><th>最低在庫</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: 20px;">
+      <div class="section-title">⏰ 有効期限切れ・まもなく期限（3ヶ月以内）</div>
+      <div class="table-wrap">
+        <table id="dashExpiry">
+          <thead><tr><th>農薬名</th><th>種類</th><th>有効期限</th><th>在庫数</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 農薬在庫 -->
+  <div class="tab-panel" id="tab-pesticide">
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openModal('pesticide')">＋ 農薬を追加</button>
+      <input type="text" class="search-box" placeholder="農薬名で検索..." oninput="filterTable('pesticide', this.value)">
+      <div class="spacer"></div>
+      <button class="btn btn-secondary btn-sm" onclick="exportCSV('pesticide')">📥 CSV出力</button>
+      <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨 印刷</button>
+    </div>
+    <div class="table-wrap">
+      <table id="pesticideTable">
+        <thead>
+          <tr>
+            <th>名前</th>
+            <th>種類</th>
+            <th>倍率</th>
+            <th>残り</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="pesticideBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 消耗品在庫 -->
+  <div class="tab-panel" id="tab-consumable">
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openModal('consumable')">＋ 消耗品を追加</button>
+      <input type="text" class="search-box" placeholder="品名で検索..." oninput="filterTable('consumable', this.value)">
+      <div class="spacer"></div>
+      <button class="btn btn-secondary btn-sm" onclick="exportCSV('consumable')">📥 CSV出力</button>
+    </div>
+    <div class="table-wrap">
+      <table id="consumableTable">
+        <thead>
+          <tr>
+            <th>名前</th>
+            <th>使用量</th>
+            <th>残り</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="consumableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 農薬使用記録（法定義務） -->
+  <div class="tab-panel" id="tab-usage">
+    <div style="background:#fff8e1; border: 1px solid #ffe082; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; font-size: .82rem; color: #7d5a00;">
+      📌 <strong>農薬取締法に基づく使用記録</strong> — 作目ごとに使用日・使用濃度・使用量を記録することが義務付けられています。
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openModal('usage')">＋ 使用記録を追加</button>
+      <input type="text" class="search-box" placeholder="農薬名・作目で検索..." oninput="filterTable('usage', this.value)">
+      <div class="spacer"></div>
+      <button class="btn btn-secondary btn-sm" onclick="exportCSV('usage')">📥 CSV出力（法定帳簿）</button>
+    </div>
+    <div class="table-wrap">
+      <table id="usageTable">
+        <thead>
+          <tr>
+            <th>使用日</th>
+            <th>作目・品種</th>
+            <th>圃場名</th>
+            <th>農薬名</th>
+            <th>希釈倍数</th>
+            <th>使用量</th>
+            <th>防除対象（病害虫）</th>
+            <th>作業者</th>
+            <th>備考</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="usageBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 入出庫記録 -->
+  <div class="tab-panel" id="tab-inout">
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openModal('inout')">＋ 入出庫を記録</button>
+      <input type="text" class="search-box" placeholder="品名で検索..." oninput="filterTable('inout', this.value)">
+      <div class="spacer"></div>
+      <button class="btn btn-secondary btn-sm" onclick="exportCSV('inout')">📥 CSV出力</button>
+    </div>
+    <div class="table-wrap">
+      <table id="inoutTable">
+        <thead>
+          <tr>
+            <th>日付</th>
+            <th>種別</th>
+            <th>品名</th>
+            <th>区分</th>
+            <th>数量</th>
+            <th>単位</th>
+            <th>購入先・使用先</th>
+            <th>金額（円）</th>
+            <th>備考</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="inoutBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- ===== モーダル ===== -->
+
+<!-- 農薬モーダル -->
+<div class="modal-overlay" id="modalPesticide">
+  <div class="modal">
+    <h2 id="modalPesticideTitle">🧪 農薬を追加</h2>
+    <input type="hidden" id="pesticideId">
+    <div class="form-group">
+      <label class="required">名前</label>
+      <input type="text" id="p_name" placeholder="例：ICボルドー66D">
+    </div>
+    <div class="form-group">
+      <label class="required">種類</label>
+      <select id="p_type">
+        <option value="">選択してください</option>
+        <option value="殺菌">殺菌</option>
+        <option value="殺虫">殺虫</option>
+        <option value="液肥">液肥</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>倍率</label>
+      <input type="text" id="p_dilution" placeholder="例：1000倍、500倍">
+    </div>
+    <div class="form-group">
+      <label class="required">残り</label>
+      <input type="text" id="p_stock" placeholder="例：3袋、500g">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('pesticide')">キャンセル</button>
+      <button class="btn btn-primary" onclick="savePesticide()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 消耗品モーダル -->
+<div class="modal-overlay" id="modalConsumable">
+  <div class="modal">
+    <h2 id="modalConsumableTitle">📦 消耗品を追加</h2>
+    <input type="hidden" id="consumableId">
+    <div class="form-group">
+      <label class="required">名前</label>
+      <input type="text" id="c_name" placeholder="例：シャインマスカット用袋">
+    </div>
+    <div class="form-group">
+      <label>使用量</label>
+      <input type="text" id="c_usage" placeholder="例：1回500枚、1シーズン2000枚">
+    </div>
+    <div class="form-group">
+      <label class="required">残り</label>
+      <input type="text" id="c_stock" placeholder="例：500枚、3ロール">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('consumable')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveConsumable()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 農薬使用記録モーダル -->
+<div class="modal-overlay" id="modalUsage">
+  <div class="modal">
+    <h2 id="modalUsageTitle">📋 農薬使用記録を追加</h2>
+    <input type="hidden" id="usageId">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="required">使用日</label>
+        <input type="date" id="u_date">
+      </div>
+      <div class="form-group">
+        <label class="required">作目・品種</label>
+        <select id="u_crop">
+          <option value="巨峰">巨峰</option>
+          <option value="シャインマスカット">シャインマスカット</option>
+          <option value="全品種">全品種</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>圃場名</label>
+        <input type="text" id="u_field" placeholder="例：第1圃場、ハウスA">
+      </div>
+      <div class="form-group">
+        <label class="required">農薬名</label>
+        <input type="text" id="u_pesticide" placeholder="農薬名を入力" list="pesticideList">
+        <datalist id="pesticideList"></datalist>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="required">希釈倍数</label>
+        <input type="text" id="u_dilution" placeholder="例：1000倍、原液">
+      </div>
+      <div class="form-group">
+        <label class="required">使用量</label>
+        <input type="text" id="u_amount" placeholder="例：100L、500g">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="required">防除対象（病害虫）</label>
+        <input type="text" id="u_target" placeholder="例：べと病、アブラムシ">
+      </div>
+      <div class="form-group">
+        <label>作業者</label>
+        <input type="text" id="u_worker" placeholder="例：矢野">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>備考</label>
+      <textarea id="u_note" rows="2" placeholder="天気、散布方法など"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('usage')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveUsage()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 入出庫モーダル -->
+<div class="modal-overlay" id="modalInout">
+  <div class="modal">
+    <h2 id="modalInoutTitle">🔄 入出庫を記録</h2>
+    <input type="hidden" id="inoutId">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="required">日付</label>
+        <input type="date" id="io_date">
+      </div>
+      <div class="form-group">
+        <label class="required">種別</label>
+        <select id="io_category">
+          <option value="農薬">農薬</option>
+          <option value="消耗品">消耗品</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="required">品名</label>
+        <input type="text" id="io_name" placeholder="品名を入力">
+      </div>
+      <div class="form-group">
+        <label class="required">区分</label>
+        <select id="io_type">
+          <option value="入庫">入庫（購入）</option>
+          <option value="出庫">出庫（使用）</option>
+          <option value="廃棄">廃棄</option>
+          <option value="棚卸調整">棚卸調整</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="required">数量</label>
+        <input type="number" id="io_qty" min="0" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>単位</label>
+        <input type="text" id="io_unit" placeholder="袋・本・枚 など">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>購入先・使用先</label>
+        <input type="text" id="io_supplier" placeholder="例：JAくるめ、第1圃場">
+      </div>
+      <div class="form-group">
+        <label>金額（円）</label>
+        <input type="number" id="io_price" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>備考</label>
+      <textarea id="io_note" rows="2"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('inout')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveInout()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// データ管理
+// ============================================================
+const DB = {
+  load(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } },
+  save(key, data) { localStorage.setItem(key, JSON.stringify(data)); },
+  nextId(arr) { return arr.length > 0 ? Math.max(...arr.map(r => r.id)) + 1 : 1; }
+};
+
+let pesticides  = DB.load('zaiko_pesticides');
+let consumables = DB.load('zaiko_consumables');
+let usageLogs   = DB.load('zaiko_usage');
+let inoutLogs   = DB.load('zaiko_inout');
+
+// サンプルデータ（初回起動時）
+function initSampleData() {
+  if (pesticides.length === 0) {
+    pesticides = [
+      { id:1, name:'ICボルドー66D', type:'殺菌', dilution:'1000倍', stock:'5袋' },
+      { id:2, name:'スミチオン水和剤40', type:'殺虫', dilution:'1000倍', stock:'3袋' },
+      { id:3, name:'スイッチ顆粒水和剤', type:'殺菌', dilution:'1500倍', stock:'1袋' },
+      { id:4, name:'液肥アミノ酸', type:'液肥', dilution:'500倍', stock:'2本' },
+    ];
+    DB.save('zaiko_pesticides', pesticides);
+  }
+  if (consumables.length === 0) {
+    consumables = [
+      { id:1, name:'シャインマスカット用袋（大）', usage:'1回500枚', stock:'500枚' },
+      { id:2, name:'巨峰用袋', usage:'1回400枚', stock:'800枚' },
+      { id:3, name:'黒マルチシート', usage:'1シーズン2本', stock:'3本' },
+      { id:4, name:'誘引テープ（緑）', usage:'1シーズン3ロール', stock:'2ロール' },
+      { id:5, name:'防鳥ネット', usage:'必要時', stock:'6枚' },
+    ];
+    DB.save('zaiko_consumables', consumables);
+  }
+}
+initSampleData();
+
+// ============================================================
+// タブ切替
+// ============================================================
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  renderAll();
+}
+
+// ============================================================
+// レンダリング
+// ============================================================
+function renderAll() {
+  renderPesticides(pesticides);
+  renderConsumables(consumables);
+  renderUsage(usageLogs);
+  renderInout(inoutLogs);
+  renderDashboard();
+  updatePesticideDatalist();
+}
+
+// 農薬テーブル
+function renderPesticides(data) {
+  const body = document.getElementById('pesticideBody');
+  if (!data.length) { body.innerHTML = '<tr><td colspan="5" class="empty-state">農薬が登録されていません</td></tr>'; return; }
+  body.innerHTML = data.map(p => `<tr>
+    <td><strong>${esc(p.name)}</strong></td>
+    <td>${typeBadge(p.type)}</td>
+    <td>${esc(p.dilution||'—')}</td>
+    <td>${esc(p.stock||'—')}</td>
+    <td style="white-space:nowrap;">
+      <button class="btn btn-secondary btn-sm" onclick="editPesticide(${p.id})">編集</button>
+      <button class="btn btn-danger btn-sm" onclick="deletePesticide(${p.id})">削除</button>
+    </td>
+  </tr>`).join('');
+}
+
+// 消耗品テーブル
+function renderConsumables(data) {
+  const body = document.getElementById('consumableBody');
+  if (!data.length) { body.innerHTML = '<tr><td colspan="4" class="empty-state">消耗品が登録されていません</td></tr>'; return; }
+  body.innerHTML = data.map(c => `<tr>
+    <td><strong>${esc(c.name)}</strong></td>
+    <td>${esc(c.usage||'—')}</td>
+    <td>${esc(c.stock||'—')}</td>
+    <td style="white-space:nowrap;">
+      <button class="btn btn-secondary btn-sm" onclick="editConsumable(${c.id})">編集</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteConsumable(${c.id})">削除</button>
+    </td>
+  </tr>`).join('');
+}
+
+// 農薬使用記録テーブル
+function renderUsage(data) {
+  const body = document.getElementById('usageBody');
+  const sorted = [...data].sort((a,b) => b.date.localeCompare(a.date));
+  if (!sorted.length) { body.innerHTML = '<tr><td colspan="10" class="empty-state">使用記録がありません</td></tr>'; return; }
+  body.innerHTML = sorted.map(u => `<tr>
+    <td style="white-space:nowrap;">${u.date}</td>
+    <td>${esc(u.crop)}</td>
+    <td>${esc(u.field||'—')}</td>
+    <td><strong>${esc(u.pesticide)}</strong></td>
+    <td>${esc(u.dilution)}</td>
+    <td>${esc(u.amount)}</td>
+    <td>${esc(u.target)}</td>
+    <td>${esc(u.worker||'—')}</td>
+    <td>${esc(u.note||'—')}</td>
+    <td style="white-space:nowrap;">
+      <button class="btn btn-secondary btn-sm" onclick="editUsage(${u.id})">編集</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteUsage(${u.id})">削除</button>
+    </td>
+  </tr>`).join('');
+}
+
+// 入出庫テーブル
+function renderInout(data) {
+  const body = document.getElementById('inoutBody');
+  const sorted = [...data].sort((a,b) => b.date.localeCompare(a.date));
+  if (!sorted.length) { body.innerHTML = '<tr><td colspan="10" class="empty-state">入出庫記録がありません</td></tr>'; return; }
+  body.innerHTML = sorted.map(r => `<tr>
+    <td style="white-space:nowrap;">${r.date}</td>
+    <td>${esc(r.category)}</td>
+    <td><strong>${esc(r.name)}</strong></td>
+    <td><span class="badge ${r.type==='入庫'?'badge-fungicide':r.type==='出庫'?'badge-insecticide':'badge-other'}">${esc(r.type)}</span></td>
+    <td>${r.qty}</td>
+    <td>${esc(r.unit||'—')}</td>
+    <td>${esc(r.supplier||'—')}</td>
+    <td>${r.price ? r.price.toLocaleString() + '円' : '—'}</td>
+    <td>${esc(r.note||'—')}</td>
+    <td style="white-space:nowrap;">
+      <button class="btn btn-secondary btn-sm" onclick="editInout(${r.id})">編集</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteInout(${r.id})">削除</button>
+    </td>
+  </tr>`).join('');
+}
+
+// ダッシュボード
+function renderDashboard() {
+  const today = new Date();
+  const threeMonths = new Date(today); threeMonths.setMonth(threeMonths.getMonth() + 3);
+  const lowP = pesticides.filter(p => p.min && p.stock <= p.min);
+  const lowC = consumables.filter(c => c.min && c.stock <= c.min);
+  const expiring = pesticides.filter(p => {
+    if (!p.expiry) return false;
+    const d = new Date(p.expiry + '-01');
+    return d <= threeMonths;
+  });
+
+  document.getElementById('summaryCards').innerHTML = `
+    <div class="summary-card"><div class="label">農薬 登録数</div><div class="value">${pesticides.length}</div></div>
+    <div class="summary-card"><div class="label">消耗品 登録数</div><div class="value">${consumables.length}</div></div>
+    <div class="summary-card ${lowP.length>0?'warn-card':''}"><div class="label">農薬 在庫不足</div><div class="value">${lowP.length}</div></div>
+    <div class="summary-card ${lowC.length>0?'warn-card':''}"><div class="label">消耗品 在庫不足</div><div class="value">${lowC.length}</div></div>
+    <div class="summary-card ${expiring.length>0?'danger-card':''}"><div class="label">期限切れ/まもなく期限</div><div class="value">${expiring.length}</div></div>
+    <div class="summary-card"><div class="label">使用記録 件数</div><div class="value">${usageLogs.length}</div></div>
+  `;
+
+  const lpBody = document.querySelector('#dashLowPesticide tbody');
+  lpBody.innerHTML = lowP.length ? lowP.map(p =>
+    `<tr><td>${esc(p.name)}</td><td class="stock-warn">${p.stock} ${esc(p.unit||'')}</td><td>${p.min}</td></tr>`
+  ).join('') : '<tr><td colspan="3" style="text-align:center;color:#999;padding:12px;">在庫不足なし ✓</td></tr>';
+
+  const lcBody = document.querySelector('#dashLowConsumable tbody');
+  lcBody.innerHTML = lowC.length ? lowC.map(c =>
+    `<tr><td>${esc(c.name)}</td><td class="stock-warn">${c.stock} ${esc(c.unit||'')}</td><td>${c.min}</td></tr>`
+  ).join('') : '<tr><td colspan="3" style="text-align:center;color:#999;padding:12px;">在庫不足なし ✓</td></tr>';
+
+  const expBody = document.querySelector('#dashExpiry tbody');
+  expBody.innerHTML = expiring.length ? expiring.sort((a,b)=>a.expiry.localeCompare(b.expiry)).map(p =>
+    `<tr><td>${esc(p.name)}</td><td>${typeBadge(p.type)}</td><td>${expiryClass(p.expiry, today)}</td><td>${p.stock} ${esc(p.unit||'')}</td></tr>`
+  ).join('') : '<tr><td colspan="4" style="text-align:center;color:#999;padding:12px;">期限切れ・間近なし ✓</td></tr>';
+}
+
+// ============================================================
+// ヘルパー
+// ============================================================
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function typeBadge(type) {
+  const map = { '殺菌':'badge-fungicide', '殺虫':'badge-insecticide', '液肥':'badge-growth' };
+  return `<span class="badge ${map[type]||'badge-other'}">${esc(type||'—')}</span>`;
+}
+
+function expiryClass(expiry, today) {
+  const d = new Date(expiry + '-01');
+  const oneMonth = new Date(today); oneMonth.setMonth(oneMonth.getMonth() + 1);
+  if (d < today) return `<span class="expiry-danger">期限切れ（${expiry}）</span>`;
+  if (d <= oneMonth) return `<span class="expiry-danger">${expiry} ⚠</span>`;
+  const threeM = new Date(today); threeM.setMonth(threeM.getMonth() + 3);
+  if (d <= threeM) return `<span class="expiry-warn">${expiry} △</span>`;
+  return expiry;
+}
+
+function updatePesticideDatalist() {
+  document.getElementById('pesticideList').innerHTML =
+    pesticides.map(p => `<option value="${esc(p.name)}">`).join('');
+}
+
+// ============================================================
+// 農薬 CRUD
+// ============================================================
+function openModal(type) {
+  const today = new Date().toISOString().split('T')[0];
+  if (type === 'usage') { document.getElementById('u_date').value = today; document.getElementById('usageId').value = ''; document.getElementById('modalUsageTitle').textContent = '📋 農薬使用記録を追加'; }
+  if (type === 'inout') { document.getElementById('io_date').value = today; document.getElementById('inoutId').value = ''; document.getElementById('modalInoutTitle').textContent = '🔄 入出庫を記録'; }
+  if (type === 'pesticide') { clearForm(['p_name','p_dilution','p_stock']); document.getElementById('p_type').value=''; document.getElementById('pesticideId').value=''; document.getElementById('modalPesticideTitle').textContent='🧪 農薬を追加'; }
+  if (type === 'consumable') { clearForm(['c_name','c_usage','c_stock']); document.getElementById('consumableId').value=''; document.getElementById('modalConsumableTitle').textContent='📦 消耗品を追加'; }
+  document.getElementById('modal' + type.charAt(0).toUpperCase() + type.slice(1)).classList.add('open');
+}
+
+function clearForm(ids) { ids.forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; }); }
+
+function closeModal(type) {
+  document.getElementById('modal' + type.charAt(0).toUpperCase() + type.slice(1)).classList.remove('open');
+}
+
+function savePesticide() {
+  const name = document.getElementById('p_name').value.trim();
+  const type = document.getElementById('p_type').value;
+  if (!name || !type) { alert('名前と種類は必須です'); return; }
+  const id = document.getElementById('pesticideId').value;
+  const obj = { name, type,
+    dilution: document.getElementById('p_dilution').value.trim(),
+    stock: document.getElementById('p_stock').value.trim()
+  };
+  if (id) { obj.id = Number(id); pesticides = pesticides.map(p => p.id === obj.id ? obj : p); }
+  else { obj.id = DB.nextId(pesticides); pesticides.push(obj); }
+  DB.save('zaiko_pesticides', pesticides);
+  closeModal('pesticide');
+  renderAll();
+}
+
+function editPesticide(id) {
+  const p = pesticides.find(x => x.id === id); if (!p) return;
+  document.getElementById('pesticideId').value = p.id;
+  document.getElementById('p_name').value = p.name;
+  document.getElementById('p_type').value = p.type;
+  document.getElementById('p_dilution').value = p.dilution || '';
+  document.getElementById('p_stock').value = p.stock || '';
+  document.getElementById('modalPesticideTitle').textContent = '🧪 農薬を編集';
+  document.getElementById('modalPesticide').classList.add('open');
+}
+
+function deletePesticide(id) {
+  const p = pesticides.find(x => x.id === id);
+  if (!confirm(`「${p?.name}」を削除しますか？`)) return;
+  pesticides = pesticides.filter(x => x.id !== id);
+  DB.save('zaiko_pesticides', pesticides);
+  renderAll();
+}
+
+// ============================================================
+// 消耗品 CRUD
+// ============================================================
+function saveConsumable() {
+  const name = document.getElementById('c_name').value.trim();
+  if (!name) { alert('名前は必須です'); return; }
+  const id = document.getElementById('consumableId').value;
+  const obj = { name,
+    usage: document.getElementById('c_usage').value.trim(),
+    stock: document.getElementById('c_stock').value.trim()
+  };
+  if (id) { obj.id = Number(id); consumables = consumables.map(c => c.id === obj.id ? obj : c); }
+  else { obj.id = DB.nextId(consumables); consumables.push(obj); }
+  DB.save('zaiko_consumables', consumables);
+  closeModal('consumable');
+  renderAll();
+}
+
+function editConsumable(id) {
+  const c = consumables.find(x => x.id === id); if (!c) return;
+  document.getElementById('consumableId').value = c.id;
+  document.getElementById('c_name').value = c.name;
+  document.getElementById('c_usage').value = c.usage || '';
+  document.getElementById('c_stock').value = c.stock || '';
+  document.getElementById('modalConsumableTitle').textContent = '📦 消耗品を編集';
+  document.getElementById('modalConsumable').classList.add('open');
+}
+
+function deleteConsumable(id) {
+  const c = consumables.find(x => x.id === id);
+  if (!confirm(`「${c?.name}」を削除しますか？`)) return;
+  consumables = consumables.filter(x => x.id !== id);
+  DB.save('zaiko_consumables', consumables);
+  renderAll();
+}
+
+// ============================================================
+// 農薬使用記録 CRUD
+// ============================================================
+function saveUsage() {
+  const date = document.getElementById('u_date').value;
+  const pesticide = document.getElementById('u_pesticide').value.trim();
+  const dilution = document.getElementById('u_dilution').value.trim();
+  const amount = document.getElementById('u_amount').value.trim();
+  const target = document.getElementById('u_target').value.trim();
+  if (!date || !pesticide || !dilution || !amount || !target) { alert('使用日・農薬名・希釈倍数・使用量・防除対象は必須です'); return; }
+  const id = document.getElementById('usageId').value;
+  const obj = { date, pesticide, dilution, amount, target,
+    crop: document.getElementById('u_crop').value,
+    field: document.getElementById('u_field').value.trim(),
+    worker: document.getElementById('u_worker').value.trim(),
+    note: document.getElementById('u_note').value.trim()
+  };
+  if (id) { obj.id = Number(id); usageLogs = usageLogs.map(u => u.id === obj.id ? obj : u); }
+  else { obj.id = DB.nextId(usageLogs); usageLogs.push(obj); }
+  DB.save('zaiko_usage', usageLogs);
+  closeModal('usage');
+  renderAll();
+}
+
+function editUsage(id) {
+  const u = usageLogs.find(x => x.id === id); if (!u) return;
+  document.getElementById('usageId').value = u.id;
+  document.getElementById('u_date').value = u.date;
+  document.getElementById('u_crop').value = u.crop || '巨峰';
+  document.getElementById('u_field').value = u.field || '';
+  document.getElementById('u_pesticide').value = u.pesticide;
+  document.getElementById('u_dilution').value = u.dilution;
+  document.getElementById('u_amount').value = u.amount;
+  document.getElementById('u_target').value = u.target;
+  document.getElementById('u_worker').value = u.worker || '';
+  document.getElementById('u_note').value = u.note || '';
+  document.getElementById('modalUsageTitle').textContent = '📋 使用記録を編集';
+  document.getElementById('modalUsage').classList.add('open');
+}
+
+function deleteUsage(id) {
+  if (!confirm('この使用記録を削除しますか？')) return;
+  usageLogs = usageLogs.filter(x => x.id !== id);
+  DB.save('zaiko_usage', usageLogs);
+  renderAll();
+}
+
+// ============================================================
+// 入出庫 CRUD
+// ============================================================
+function saveInout() {
+  const date = document.getElementById('io_date').value;
+  const name = document.getElementById('io_name').value.trim();
+  const qty = document.getElementById('io_qty').value;
+  if (!date || !name || !qty) { alert('日付・品名・数量は必須です'); return; }
+  const id = document.getElementById('inoutId').value;
+  const obj = { date, name,
+    category: document.getElementById('io_category').value,
+    type: document.getElementById('io_type').value,
+    qty: Number(qty),
+    unit: document.getElementById('io_unit').value.trim(),
+    supplier: document.getElementById('io_supplier').value.trim(),
+    price: Number(document.getElementById('io_price').value) || 0,
+    note: document.getElementById('io_note').value.trim()
+  };
+  if (id) { obj.id = Number(id); inoutLogs = inoutLogs.map(r => r.id === obj.id ? obj : r); }
+  else { obj.id = DB.nextId(inoutLogs); inoutLogs.push(obj); }
+  DB.save('zaiko_inout', inoutLogs);
+  closeModal('inout');
+  renderAll();
+}
+
+function editInout(id) {
+  const r = inoutLogs.find(x => x.id === id); if (!r) return;
+  document.getElementById('inoutId').value = r.id;
+  document.getElementById('io_date').value = r.date;
+  document.getElementById('io_category').value = r.category;
+  document.getElementById('io_name').value = r.name;
+  document.getElementById('io_type').value = r.type;
+  document.getElementById('io_qty').value = r.qty;
+  document.getElementById('io_unit').value = r.unit || '';
+  document.getElementById('io_supplier').value = r.supplier || '';
+  document.getElementById('io_price').value = r.price || '';
+  document.getElementById('io_note').value = r.note || '';
+  document.getElementById('modalInoutTitle').textContent = '🔄 入出庫を編集';
+  document.getElementById('modalInout').classList.add('open');
+}
+
+function deleteInout(id) {
+  if (!confirm('この入出庫記録を削除しますか？')) return;
+  inoutLogs = inoutLogs.filter(x => x.id !== id);
+  DB.save('zaiko_inout', inoutLogs);
+  renderAll();
+}
+
+// ============================================================
+// 検索フィルター
+// ============================================================
+function filterTable(type, q) {
+  q = q.toLowerCase();
+  if (type === 'pesticide') renderPesticides(pesticides.filter(p => p.name.toLowerCase().includes(q) || (p.target||'').toLowerCase().includes(q)));
+  if (type === 'consumable') renderConsumables(consumables.filter(c => c.name.toLowerCase().includes(q)));
+  if (type === 'usage') renderUsage(usageLogs.filter(u => u.pesticide.toLowerCase().includes(q) || u.crop.toLowerCase().includes(q)));
+  if (type === 'inout') renderInout(inoutLogs.filter(r => r.name.toLowerCase().includes(q)));
+}
+
+// ============================================================
+// CSV出力
+// ============================================================
+function exportCSV(type) {
+  let rows, filename, headers;
+  if (type === 'pesticide') {
+    headers = ['名前','種類','倍率','残り'];
+    rows = pesticides.map(p => [p.name,p.type,p.dilution,p.stock]);
+    filename = '農薬在庫.csv';
+  } else if (type === 'consumable') {
+    headers = ['名前','使用量','残り'];
+    rows = consumables.map(c => [c.name,c.usage,c.stock]);
+    filename = '消耗品在庫.csv';
+  } else if (type === 'usage') {
+    headers = ['使用日','作目・品種','圃場名','農薬名','希釈倍数','使用量','防除対象','作業者','備考'];
+    rows = [...usageLogs].sort((a,b)=>a.date.localeCompare(b.date)).map(u => [u.date,u.crop,u.field,u.pesticide,u.dilution,u.amount,u.target,u.worker,u.note]);
+    filename = '農薬使用記録.csv';
+  } else {
+    headers = ['日付','種別','品名','区分','数量','単位','購入先・使用先','金額','備考'];
+    rows = [...inoutLogs].sort((a,b)=>a.date.localeCompare(b.date)).map(r => [r.date,r.category,r.name,r.type,r.qty,r.unit,r.supplier,r.price,r.note]);
+    filename = '入出庫記録.csv';
+  }
+  const bom = '\uFEFF';
+  const csv = bom + [headers, ...rows].map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = filename;
+  a.click();
+}
+
+// ============================================================
+// 初期化
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  const d = new Date();
+  document.getElementById('headerDate').textContent = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  renderAll();
+});
+
+// モーダル外クリックで閉じる
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+</script>
+</body>
+</html>

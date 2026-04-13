@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>AI組織図</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0f;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Helvetica Neue', 'Hiragino Kaku Gothic ProN', sans-serif;
+    color: #e0e0e0;
+  }
+
+  h1 {
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    color: #555;
+    margin-bottom: 48px;
+    text-transform: uppercase;
+  }
+
+  .chart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* ノード */
+  .node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: default;
+  }
+
+  .card {
+    position: relative;
+    background: #13131a;
+    border: 1px solid #2a2a3a;
+    border-radius: 10px;
+    padding: 16px 24px;
+    min-width: 200px;
+    text-align: center;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .card:hover {
+    border-color: #6060c0;
+    box-shadow: 0 0 20px rgba(80, 80, 200, 0.15);
+  }
+
+  .card .role {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: #555;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .card .name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #e8e8f0;
+    letter-spacing: 0.05em;
+  }
+
+  .card .name-sub {
+    font-size: 11px;
+    color: #666;
+    margin-top: 3px;
+    letter-spacing: 0.1em;
+  }
+
+  /* 社長カード専用 */
+  .card.president {
+    background: #0f0f1a;
+    border-color: #3a3a60;
+    min-width: 160px;
+  }
+  .card.president .name { color: #c0c0e8; }
+
+  /* ツールチップ */
+  .tooltip {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e1e2e;
+    border: 1px solid #4040a0;
+    border-radius: 6px;
+    padding: 8px 14px;
+    white-space: nowrap;
+    font-size: 12px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    color: #a0a0ff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 10;
+  }
+
+  .tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #4040a0;
+  }
+
+  .card:hover .tooltip { opacity: 1; }
+
+  /* コピー完了フラッシュ */
+  .copied-flash {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a2e1a;
+    border: 1px solid #40a040;
+    border-radius: 6px;
+    padding: 8px 14px;
+    white-space: nowrap;
+    font-size: 12px;
+    color: #80e080;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 11;
+  }
+  .copied-flash.show { opacity: 1; }
+
+  /* コネクター */
+  .connector-down {
+    width: 1px;
+    height: 36px;
+    background: linear-gradient(to bottom, #3a3a60, #2a2a50);
+  }
+
+  .connector-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 48px;
+    position: relative;
+  }
+
+  /* 横線（子ノードをつなぐ水平線） */
+  .h-line {
+    position: absolute;
+    top: 0;
+    height: 1px;
+    background: #2a2a50;
+  }
+
+  .branch-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .branch-connector {
+    width: 1px;
+    height: 36px;
+    background: linear-gradient(to bottom, #2a2a50, #3a3a60);
+  }
+
+  /* フッター */
+  footer {
+    margin-top: 56px;
+    font-size: 11px;
+    color: #333;
+    letter-spacing: 0.15em;
+  }
+</style>
+</head>
+<body>
+
+<h1>AI Team Organization</h1>
+
+<div class="chart">
+
+  <!-- 社長 -->
+  <div class="node">
+    <div class="card president">
+      <div class="role">CEO</div>
+      <div class="name">社長</div>
+    </div>
+  </div>
+
+  <div class="connector-down"></div>
+
+  <!-- 人事部長 -->
+  <div class="node">
+    <div class="card" onclick="copyCmd(this, '/hasumi-rin')">
+      <div class="role">人事部長 · HR Director</div>
+      <div class="name">蓮見 凛</div>
+      <div class="name-sub">Hasumi Rin</div>
+      <div class="tooltip">/hasumi-rin　　クリックでコピー</div>
+      <div class="copied-flash">✓ コピーしました</div>
+    </div>
+  </div>
+
+  <div class="connector-down"></div>
+
+  <!-- 横ブランチ（子ノード群） -->
+  <div style="position: relative;">
+    <!-- 現在は御堂 玄 1人 → 線なし、直列 -->
+    <div class="branch-item">
+      <div class="branch-connector"></div>
+      <div class="card" onclick="copyCmd(this, '/mido-gen')">
+        <div class="role">テクニカルSEO専門家</div>
+        <div class="name">御堂 玄</div>
+        <div class="name-sub">Mido Gen</div>
+        <div class="tooltip">/mido-gen　　クリックでコピー</div>
+        <div class="copied-flash">✓ コピーしました</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 空席プレースホルダー -->
+  <div class="connector-down" style="opacity:0.3;"></div>
+  <div class="node" style="opacity: 0.25;">
+    <div class="card" style="border-style: dashed; cursor: default; min-width: 160px;">
+      <div class="role">— 空席 —</div>
+      <div class="name" style="font-size:14px; color:#444;">次の採用待ち</div>
+    </div>
+  </div>
+
+</div>
+
+<footer>ホバーでコマンド表示 · クリックでコピー</footer>
+
+<script>
+function copyCmd(card, cmd) {
+  navigator.clipboard.writeText(cmd).then(() => {
+    const flash = card.querySelector('.copied-flash');
+    flash.classList.add('show');
+    setTimeout(() => flash.classList.remove('show'), 1400);
+  });
+}
+</script>
+</body>
+</html>
